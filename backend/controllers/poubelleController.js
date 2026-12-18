@@ -1,0 +1,116 @@
+// Importer le modèle Poubelle
+const Poubelle = require("../models/Poubelle");
+
+// Récupérer toutes les poubelles
+const getAllPoubelles = async (req, res) => {
+    try {
+        // Rechercher toutes les poubelles dans MongoDB
+        const poubelles = await Poubelle.find();
+
+        // Envoyer les poubelles au format JSON avec le statut 200
+        res.status(200).json(poubelles);
+
+    } catch (error) {
+        // Gérer les erreurs lors de la récupération
+        res.status(500).json({
+            message: "Erreur lors de la récupération des poubelles",
+            error: error.message
+        });
+    }
+};
+// Ajouter une nouvelle poubelle dans MongoDB
+const createPoubelle = async (req, res) => {
+    try {
+        // Récupérer les informations envoyées dans le corps de la requête
+        const { name, type, zoneId } = req.body;
+
+        // Créer une nouvelle poubelle dans MongoDB
+        const nouvellePoubelle = await Poubelle.create({
+            name,
+            type,
+            zoneId
+        });
+
+        // Envoyer la nouvelle poubelle avec le statut 201 (création réussie)
+        res.status(201).json(nouvellePoubelle);
+
+    } catch (error) {
+        // Gérer les erreurs lors de la création
+        res.status(400).json({
+            message: "Erreur lors de la création de la poubelle",
+            error: error.message
+        });
+    }
+};
+// Modifier une poubelle existante dans MongoDB
+const updatePoubelle = async (req, res) => {
+    try {
+        // Récupérer l'identifiant de la poubelle depuis l'URL
+        const { id } = req.params;
+
+        // Récupérer les nouvelles informations envoyées par le client
+        const { name, type, state, threshold } = req.body;
+
+        // Rechercher la poubelle et mettre à jour ses informations
+        const poubelleModifiee = await Poubelle.findByIdAndUpdate(
+            id,
+            { name, type, state, threshold },
+            { new: true, runValidators: true }
+        );
+ //- new: true : retourne la version modifiée.
+//- runValidators: true : vérifie les règles du modèle pendant la modification.
+
+
+        // Vérifier si la poubelle existe
+        if (!poubelleModifiee) {
+            return res.status(404).json({
+                message: "Poubelle introuvable"
+            });
+        }
+
+        // Envoyer la poubelle modifiée au client
+        res.status(200).json(poubelleModifiee);
+
+    } catch (error) {
+        // Gérer les erreurs lors de la modification
+        res.status(400).json({
+            message: "Erreur lors de la modification de la poubelle",
+            error: error.message
+        });
+    }
+};
+// Supprimer une poubelle de MongoDB
+const deletePoubelle = async (req, res) => {
+    try {
+        // Récupérer l'identifiant de la poubelle depuis l'URL
+        const { id } = req.params;
+
+        // Rechercher la poubelle par son identifiant et la supprimer
+        const poubelleSupprimee = await Poubelle.findByIdAndDelete(id);
+
+        // Vérifier si la poubelle existe
+        if (!poubelleSupprimee) {
+            return res.status(404).json({
+                message: "Poubelle introuvable"
+            });
+        }
+
+        // Confirmer la suppression au client
+        res.status(200).json({
+            message: "Poubelle supprimée avec succès"
+        });
+
+    } catch (error) {
+        // Gérer les erreurs lors de la suppression
+        res.status(400).json({
+            message: "Erreur lors de la suppression de la poubelle",
+            error: error.message
+        });
+    }
+};
+
+// Exporter la fonction pour pouvoir l'utiliser dans les routes
+module.exports = { getAllPoubelles, createPoubelle, updatePoubelle, deletePoubelle };
+//- Poubelle.find() → récupérer les poubelles.
+//- Poubelle.create() → ajouter une poubelle.
+//- res.status(201).json() → envoyer une réponse au client
