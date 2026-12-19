@@ -1,10 +1,10 @@
 
+// Charger les variables d'environnement depuis .env
+require("dotenv").config();
+
 // Importer le client MQTT pour connecter le Backend à Mosquitto
 const mqttClient = require("./mqtt/mqttClient");
 
-
-// Charger les variables d'environnement depuis .env
-require("dotenv").config();
 
 // Importer Express
 const express = require("express");
