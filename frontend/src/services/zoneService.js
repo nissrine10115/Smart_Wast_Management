@@ -1,3 +1,6 @@
+import { apiRequest } from "./api";
+
+// جلب جميع المناطق
 export const getZones = async () => {
-  return [];
+  return await apiRequest("/zones");
 };

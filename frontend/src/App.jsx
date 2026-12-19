@@ -12,6 +12,7 @@ import Zones from "./pages/Zones";
 import Collectes from "./pages/Collectes";
 import Alertes from "./pages/Alertes";
 import Statistiques from "./pages/Statistiques";
+import { useAuth } from "./contexts/AuthContext";
 
 const INITIAL_BINS = [
   {
@@ -50,7 +51,7 @@ const INITIAL_MEASUREMENTS = [
 ];
 
 function App() {
-  const [user, setUser] = useState(null);
+  const { user, logout } = useAuth();
   const [activePage, setActivePage] = useState("Dashboard");
   const [bins, setBins] = useState(INITIAL_BINS);
   const [collections, setCollections] = useState([]);
@@ -93,7 +94,7 @@ function App() {
   }, [bins]);
 
   const handleLogout = () => {
-    setUser(null);
+    logout();
     setActivePage("Dashboard");
     setLedState(false);
   };
@@ -152,8 +153,8 @@ function App() {
   };
 
   if (!user) {
-    return <Login onLogin={setUser} />;
-  }
+return <Login />; 
+ }
 
   return (
     <div className="app-container">

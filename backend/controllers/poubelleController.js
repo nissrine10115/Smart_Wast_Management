@@ -1,5 +1,34 @@
+
+/*
+=========================================================
+Fichier : poubelleController.js
+
+Rôle :
+Ce fichier contient les fonctions qui permettent de gérer
+les opérations liées aux poubelles dans le système
+Smart Waste Management.
+
+Il permet de :
+- Récupérer toutes les poubelles.
+- Ajouter une nouvelle poubelle.
+- Modifier les informations d'une poubelle.
+- Supprimer une poubelle.
+- Vider une poubelle et enregistrer l'opération dans
+  la collection EmptyingRecord.
+- Remettre le niveau de remplissage à zéro.
+- Fermer les alertes de seuil actives après le vidage.
+
+Les fonctions communiquent avec MongoDB à travers les
+modèles Mongoose et envoient les réponses au frontend
+au format JSON.
+
+=========================================================
+*/
+const EmptyingRecord = require("../models/EmptyingRecord");
+const Alert = require("../models/Alert");
 // Importer le modèle Poubelle
 const Poubelle = require("../models/Poubelle");
+const mongoose = require("mongoose");
 
 // Récupérer toutes les poubelles
 const getAllPoubelles = async (req, res) => {
@@ -45,6 +74,15 @@ const createPoubelle = async (req, res) => {
 // Modifier une poubelle existante dans MongoDB
 const updatePoubelle = async (req, res) => {
     try {
+    
+
+        // Vérifier si l'identifiant est valide
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: "Identifiant de poubelle invalide !"
+            });
+        }
+
         // Récupérer l'identifiant de la poubelle depuis l'URL
         const { id } = req.params;
 
@@ -82,6 +120,12 @@ const updatePoubelle = async (req, res) => {
 // Supprimer une poubelle de MongoDB
 const deletePoubelle = async (req, res) => {
     try {
+        // Vérifier si l'identifiant est valide
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: "Identifiant de poubelle invalide !"
+            });
+        }
         // Récupérer l'identifiant de la poubelle depuis l'URL
         const { id } = req.params;
 
@@ -109,8 +153,73 @@ const deletePoubelle = async (req, res) => {
     }
 };
 
+
+// Vider une poubelle
+const emptyPoubelle = async (req, res) => {
+    try {
+        // Vérifier si l'identifiant est valide
+if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({
+        message: "Identifiant de poubelle invalide !"
+    });
+}
+        // Récupérer l'identifiant de la poubelle
+        const poubelleId = req.params.id;
+
+        // Récupérer l'identifiant de l'utilisateur depuis le JWT
+        const userId = req.user.id;
+
+        // Rechercher la poubelle
+        const poubelle = await Poubelle.findById(poubelleId);
+
+        if (!poubelle) {
+            return res.status(404).json({
+                message: "Poubelle introuvable !"
+            });
+        }
+
+        // Enregistrer le niveau de remplissage avant le vidage
+        const record = new EmptyingRecord({
+            poubelleId: poubelle._id,
+            userId: userId,
+            fillLevelBefore: poubelle.lastFillRate
+        });
+
+        await record.save();
+
+        // Remettre le niveau de remplissage à zéro
+        poubelle.lastFillRate = 0;
+        await poubelle.save();
+
+        // Fermer les alertes de seuil encore actives
+        await Alert.updateMany(
+            {
+                poubelleId: poubelle._id,
+                type: "THRESHOLD_REACHED",
+                status: "ACTIVE"
+            },
+            {
+                status: "CLOSED",
+                closedAt: new Date()
+            }
+        );
+
+        // Envoyer la réponse
+        res.status(200).json({
+            message: "Poubelle vidée avec succès !",
+            record
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Erreur lors du vidage",
+            error: error.message
+        });
+    }
+};
+
 // Exporter la fonction pour pouvoir l'utiliser dans les routes
-module.exports = { getAllPoubelles, createPoubelle, updatePoubelle, deletePoubelle };
+module.exports = { getAllPoubelles, createPoubelle, updatePoubelle, deletePoubelle, emptyPoubelle };
 //- Poubelle.find() → récupérer les poubelles.
 //- Poubelle.create() → ajouter une poubelle.
 //- res.status(201).json() → envoyer une réponse au client

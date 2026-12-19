@@ -1,25 +1,40 @@
 
 import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext"; // AJOUT : utilisation du contexte d'authentification
 
-function Login({ onLogin }) {
-  const [name, setName] = useState("");
-  const [role, setRole] = useState("ADMIN");
+function Login() {
+  const { login } = useAuth(); // AJOUT : récupération de la fonction login depuis AuthContext
+
+  // MODIFICATION : remplacement de name par email
+  const [email, setEmail] = useState("");
+
+  // AJOUT : champ mot de passe
+  const [password, setPassword] = useState("");
+
   const [error, setError] = useState("");
 
-  const handleSubmit = (event) => {
+  // AJOUT : gestion de l'état de chargement
+  const [loading, setLoading] = useState(false);
+
+  // MODIFICATION : fonction asynchrone pour communiquer avec le Backend
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setError("");
+    setLoading(true);
 
-    const cleanName = name.trim();
+    try {
+      // AJOUT : appel de la fonction login depuis AuthContext
+      // Elle envoie l'email et le mot de passe au Backend
+      await login({ email, password });
 
-    if (!cleanName) {
-      setError("Veuillez saisir votre nom.");
-      return;
+    } catch (err) {
+      // AJOUT : affichage du message d'erreur en cas d'échec
+      setError(err.message);
+
+    } finally {
+      // AJOUT : arrêt du chargement après la réponse
+      setLoading(false);
     }
-
-    onLogin({
-      name: cleanName,
-      role,
-    });
   };
 
   return (
@@ -39,39 +54,51 @@ function Login({ onLogin }) {
           Connectez-vous à votre espace de gestion.
         </p>
 
+        {/* MODIFICATION : champ email à la place du nom d'utilisateur */}
         <div className="login-field">
-          <label htmlFor="username">Nom d'utilisateur</label>
+          <label htmlFor="email">Adresse email</label>
           <input
-            id="username"
-            type="text"
-            placeholder="Entrez votre nom"
-            value={name}
+            id="email"
+            type="email"
+            placeholder="Entrez votre email"
+            value={email}
             onChange={(event) => {
-              setName(event.target.value);
+              setEmail(event.target.value);
               setError("");
             }}
             required
           />
         </div>
 
+        {/* AJOUT : champ mot de passe */}
         <div className="login-field">
-          <label htmlFor="role">Rôle</label>
-          <select
-            id="role"
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
-          >
-            <option value="ADMIN">Administrateur</option>
-            <option value="USER">Utilisateur</option>
-          </select>
+          <label htmlFor="password">Mot de passe</label>
+          <input
+            id="password"
+            type="password"
+            placeholder="Entrez votre mot de passe"
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setError("");
+            }}
+            required
+          />
         </div>
 
+        {/* Conservation de l'affichage des erreurs */}
         {error && (
           <p className="login-error">{error}</p>
         )}
 
-        <button className="login-submit" type="submit">
-          Se connecter <span>→</span>
+        {/* MODIFICATION : bouton avec gestion du chargement */}
+        <button
+          className="login-submit"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? "Connexion..." : "Se connecter"}
+          {!loading && <span> →</span>}
         </button>
 
         <p className="login-footer">

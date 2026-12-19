@@ -5,6 +5,7 @@ const Measurement = require("../models/Measurement");
 const Device = require("../models/Device");
 // Importer le modèle Poubelle pour mettre à jour son taux de remplissage
 const Poubelle = require("../models/Poubelle");
+const checkFillLevel = require("./alertService");
 
 //--------------------foncitons----------------------------
 
@@ -57,6 +58,9 @@ poubelle.lastFillRate = data.fillLevel;
 
 // Enregistrer la modification dans MongoDB
 await poubelle.save();
+
+// Vérifier si le seuil de remplissage est atteint
+await checkFillLevel(poubelle._id, data.fillLevel);
 
 // Retourner la mesure enregistrée
 return measurement;
