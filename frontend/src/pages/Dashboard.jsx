@@ -6,17 +6,20 @@ import LedControl from "../components/LedControl";
 import MeasurementHistory from "../components/MeasurementHistory";
 
 function Dashboard({
-  bins,
+  bins = [],
   critical,
   average,
   emptyBin,
   ledState,
   onToggleLed,
-  measurements,
+  measurements = [],
 }) {
+  const alerts = bins.filter(
+    (bin) => Number(bin.lastFillRate ?? bin.level ?? 0) >= 50
+  );
+
   return (
     <div className="dashboard">
-
       <section className="welcome">
         <div>
           <h2>Bienvenue dans Smart Waste Management 👋</h2>
@@ -61,12 +64,18 @@ function Dashboard({
         <div className="bins-grid">
           {bins.map((bin) => (
             <BinCard
-              key={bin.id}
+              key={bin._id || bin.id}
               bin={bin}
               onEmpty={emptyBin}
             />
           ))}
         </div>
+
+        {bins.length === 0 && (
+          <p className="empty-message">
+            Aucune poubelle disponible.
+          </p>
+        )}
       </section>
 
       <MeasurementHistory measurements={measurements} />
@@ -77,12 +86,13 @@ function Dashboard({
         </div>
 
         <div className="alert-list">
-          {bins.filter((bin) => bin.level >= 50).length > 0 ? (
-            bins
-              .filter((bin) => bin.level >= 50)
-              .map((bin) => (
-                <AlertCard key={bin.id} bin={bin} />
-              ))
+          {alerts.length > 0 ? (
+            alerts.map((bin) => (
+              <AlertCard
+                key={bin._id || bin.id}
+                bin={bin}
+              />
+            ))
           ) : (
             <p className="empty-message">
               Aucune alerte pour le moment.
@@ -90,7 +100,6 @@ function Dashboard({
           )}
         </div>
       </section>
-
     </div>
   );
 }

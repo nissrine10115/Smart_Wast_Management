@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 
-function Collectes({ sortedBins, collections }) {
+function Collectes({ sortedBins = [], collections = [] }) {
   const [selectedBin, setSelectedBin] = useState("");
 
   const handleSubmit = (e) => {
@@ -9,13 +9,21 @@ function Collectes({ sortedBins, collections }) {
 
     if (!selectedBin) return;
 
-    // Déclare la collecte et remet la poubelle à zéro
-    window.dispatchEvent(
-      new CustomEvent("declare-collection", {
-        detail: { binId: selectedBin },
-      })
+    alert(
+      "La déclaration de collecte sera activée lorsque l'API Backend correspondante sera disponible."
     );
   };
+
+  const getLevel = (bin) =>
+    Math.min(
+      100,
+      Math.max(0, Number(bin.lastFillRate ?? bin.level) || 0)
+    );
+
+  const getZone = (bin) =>
+    typeof bin.zoneId === "object"
+      ? bin.zoneId?.name || "Zone non renseignée"
+      : bin.zone || bin.zoneId || "Zone non renseignée";
 
   return (
     <div className="section">
@@ -40,8 +48,11 @@ function Collectes({ sortedBins, collections }) {
             <option value="">-- Sélectionner --</option>
 
             {sortedBins.map((bin) => (
-              <option key={bin.id} value={bin.id}>
-                {bin.name} - {bin.level}% remplie
+              <option
+                key={bin._id || bin.id}
+                value={bin._id || bin.id}
+              >
+                {bin.name} - {getLevel(bin)}% remplie
               </option>
             ))}
           </select>
@@ -55,12 +66,16 @@ function Collectes({ sortedBins, collections }) {
       <div className="collection-panel">
         <h3>Priorité des collectes</h3>
 
-        {sortedBins.map((bin, index) => (
-          <div className="priority-item" key={bin.id}>
-            <strong>{index + 1}. {bin.name}</strong>
-            <span>{bin.level}%</span>
-          </div>
-        ))}
+        {sortedBins.length === 0 ? (
+          <p className="empty-message">Aucune poubelle disponible.</p>
+        ) : (
+          sortedBins.map((bin, index) => (
+            <div className="priority-item" key={bin._id || bin.id}>
+              <strong>{index + 1}. {bin.name}</strong>
+              <span>{getLevel(bin)}%</span>
+            </div>
+          ))
+        )}
       </div>
 
       <div className="collection-panel">
@@ -72,12 +87,18 @@ function Collectes({ sortedBins, collections }) {
           </p>
         ) : (
           collections.map((collection) => (
-            <div className="history-item" key={collection.id}>
+            <div
+              className="history-item"
+              key={collection._id || collection.id}
+            >
               <div>
                 <strong>{collection.binName}</strong>
-                <p>{collection.zone}</p>
+                <p>{collection.zone || "Zone non renseignée"}</p>
               </div>
-              <span>{collection.date}</span>
+
+              <span>
+                {collection.date || collection.createdAt || ""}
+              </span>
             </div>
           ))
         )}

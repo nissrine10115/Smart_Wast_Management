@@ -1,9 +1,17 @@
 
-function Statistiques({ bins, average, critical }) {
-  const normal = bins.filter((bin) => bin.level < 50).length;
-  const medium = bins.filter(
-    (bin) => bin.level >= 50 && bin.level < 80
-  ).length;
+function Statistiques({ bins = [], average = 0, critical = 0 }) {
+  const getLevel = (bin) =>
+    Math.min(
+      100,
+      Math.max(0, Number(bin.lastFillRate ?? bin.level) || 0)
+    );
+
+  const normal = bins.filter((bin) => getLevel(bin) < 50).length;
+
+  const medium = bins.filter((bin) => {
+    const level = getLevel(bin);
+    return level >= 50 && level < 80;
+  }).length;
 
   return (
     <section className="section">
@@ -12,7 +20,10 @@ function Statistiques({ bins, average, critical }) {
           <h2>Statistiques</h2>
           <p>Vue globale des performances du système.</p>
         </div>
-        <span className="equipment-count">3 équipements suivis</span>
+
+        <span className="equipment-count">
+          {bins.length} équipements suivis
+        </span>
       </div>
 
       <div className="stats-grid">
@@ -44,27 +55,38 @@ function Statistiques({ bins, average, critical }) {
       <div className="collection-panel">
         <h3>Remplissage par poubelle</h3>
 
-        {bins.map((bin) => (
-          <div className="stat-bin" key={bin.id}>
-            <div className="stat-bin-info">
-              <strong>{bin.name}</strong>
-              <span>{bin.level}%</span>
-            </div>
+        {bins.length === 0 ? (
+          <p className="empty-message">
+            Aucune poubelle disponible.
+          </p>
+        ) : (
+          bins.map((bin) => {
+            const level = getLevel(bin);
 
-            <div className="progress">
-              <div
-                className={`progress-fill ${
-                  bin.level >= 80
-                    ? "red"
-                    : bin.level >= 50
-                    ? "yellow"
-                    : "green-fill"
-                }`}
-                style={{ width: `${bin.level}%` }}
-              />
-            </div>
-          </div>
-        ))}
+            const color =
+              level >= 80
+                ? "red"
+                : level >= 50
+                ? "yellow"
+                : "green-fill";
+
+            return (
+              <div className="stat-bin" key={bin._id || bin.id}>
+                <div className="stat-bin-info">
+                  <strong>{bin.name}</strong>
+                  <span>{level}%</span>
+                </div>
+
+                <div className="progress">
+                  <div
+                    className={`progress-fill ${color}`}
+                    style={{ width: `${level}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
     </section>
   );

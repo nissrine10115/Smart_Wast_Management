@@ -1,37 +1,31 @@
 
+
 import { apiRequest } from "./api";
 
-// 1. جلب جميع poubelles
-export const getPoubelles = async () => {
+// Récupérer toutes les poubelles
+export async function getPoubelles() {
   return await apiRequest("/poubelles");
-};
+}
 
-// 2. إضافة poubelle جديدة
-export const createPoubelle = async (poubelleData) => {
+// Ajouter une poubelle
+export async function createPoubelle(poubelle) {
   return await apiRequest("/poubelles", {
     method: "POST",
-    body: JSON.stringify(poubelleData),
+    body: JSON.stringify(poubelle),
   });
-};
+}
 
-// 3. تعديل poubelle
-export const updatePoubelle = async (id, poubelleData) => {
+// Modifier une poubelle
+export async function updatePoubelle(id, poubelle) {
   return await apiRequest(`/poubelles/${id}`, {
     method: "PUT",
-    body: JSON.stringify(poubelleData),
+    body: JSON.stringify(poubelle),
   });
-};
+}
 
-// 4. حذف poubelle
-export const deletePoubelle = async (id) => {
+// Supprimer une poubelle
+export async function deletePoubelle(id) {
   return await apiRequest(`/poubelles/${id}`, {
     method: "DELETE",
   });
-};
-
-// 5. إفراغ poubelle
-export const emptyPoubelle = async (id) => {
-  return await apiRequest(`/poubelles/${id}/empty`, {
-    method: "PATCH",
-  });
-};
+}

@@ -1,5 +1,5 @@
 
-function Zones({ bins }) {
+function Zones({ bins = [] }) {
   const getStatus = (level) => {
     if (level >= 80) return "Critique";
     if (level >= 50) return "Moyen";
@@ -12,9 +12,25 @@ function Zones({ bins }) {
     return "green-fill";
   };
 
+  // Regrouper les poubelles par zone
+  const zones = bins.reduce((result, bin) => {
+    const zoneName =
+      typeof bin.zoneId === "object"
+        ? bin.zoneId?.name || "Zone non renseignée"
+        : bin.zone || bin.zoneId || "Zone non renseignée";
+
+    if (!result[zoneName]) {
+      result[zoneName] = [];
+    }
+
+    result[zoneName].push(bin);
+    return result;
+  }, {});
+
+  const zoneList = Object.entries(zones);
+
   return (
     <section className="section">
-
       <div className="bins-page-header">
         <div>
           <h2>Gestion des zones</h2>
@@ -24,49 +40,56 @@ function Zones({ bins }) {
         </div>
 
         <span className="equipment-count">
-          {bins.length} zones surveillées
+          {zoneList.length} zones surveillées
         </span>
       </div>
 
       <div className="zone-cards">
-        {bins.map((bin) => (
-          <div className="zone-card" key={bin.id}>
+        {zoneList.map(([zoneName, zoneBins]) => {
+          const average = Math.round(
+            zoneBins.reduce(
+              (sum, bin) =>
+                sum + Number(bin.lastFillRate ?? bin.level ?? 0),
+              0
+            ) / zoneBins.length
+          );
 
-            <div className="zone-card-header">
-              <div className="zone-symbol">📍</div>
-              <span className={`status ${
-                bin.level >= 80
-                  ? "critique"
-                  : bin.level >= 50
-                  ? "moyen"
-                  : "normal"
-              }`}>
-                {getStatus(bin.level)}
-              </span>
+          return (
+            <div className="zone-card" key={zoneName}>
+              <div className="zone-card-header">
+                <div className="zone-symbol">📍</div>
+
+                <span className={`status ${getStatus(average).toLowerCase()}`}>
+                  {getStatus(average)}
+                </span>
+              </div>
+
+              <h3>{zoneName}</h3>
+
+              <p className="zone-bin-name">
+                {zoneBins.length} équipement(s)
+              </p>
+
+              <div className="zone-progress-info">
+                <span>Remplissage moyen</span>
+                <strong>{average}%</strong>
+              </div>
+
+              <div className="progress">
+                <div
+                  className={`progress-fill ${getColor(average)}`}
+                  style={{ width: `${average}%` }}
+                />
+              </div>
+
+              <div className="zone-card-footer">
+                <span>
+                  {zoneBins.map((bin) => bin.name).join(", ")}
+                </span>
+              </div>
             </div>
-
-            <h3>{bin.zone}</h3>
-            <p className="zone-bin-name">{bin.name}</p>
-
-            <div className="zone-progress-info">
-              <span>Remplissage</span>
-              <strong>{bin.level}%</strong>
-            </div>
-
-            <div className="progress">
-              <div
-                className={`progress-fill ${getColor(bin.level)}`}
-                style={{ width: `${bin.level}%` }}
-              />
-            </div>
-
-            <div className="zone-card-footer">
-              <span>Source : {bin.source}</span>
-              <span>Équipement {bin.id}</span>
-            </div>
-
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {bins.length === 0 && (
@@ -74,7 +97,6 @@ function Zones({ bins }) {
           Aucune zone disponible.
         </div>
       )}
-
     </section>
   );
 }

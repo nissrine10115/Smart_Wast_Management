@@ -14,84 +14,60 @@ import Alertes from "./pages/Alertes";
 import Statistiques from "./pages/Statistiques";
 import { useAuth } from "./contexts/AuthContext";
 
-const INITIAL_BINS = [
-  {
-    id: "A",
-    name: "Poubelle A",
-    zone: "Zone A",
-    type: "PLASTIC",
-    source: "Simulée",
-    level: 85,
-  },
-  {
-    id: "B",
-    name: "Poubelle B",
-    zone: "Zone B",
-    type: "PAPER",
-    source: "Simulée",
-    level: 62,
-  },
-  {
-    id: "C",
-    name: "Poubelle C",
-    zone: "Zone C",
-    type: "ORGANIC",
-    source: "Simulée",
-    level: 35,
-  },
-];
-
-const INITIAL_MEASUREMENTS = [
-  { id: 1, binName: "Poubelle A", fillRate: 85, source: "Simulée", timestamp: "18/12/2026 09:00" },
-  { id: 2, binName: "Poubelle B", fillRate: 62, source: "Simulée", timestamp: "18/12/2026 09:05" },
-  { id: 3, binName: "Poubelle C", fillRate: 35, source: "Simulée", timestamp: "18/12/2026 09:10" },
-  { id: 4, binName: "Poubelle A", fillRate: 72, source: "Simulée", timestamp: "17/12/2026 15:30" },
-  { id: 5, binName: "Poubelle B", fillRate: 48, source: "Simulée", timestamp: "17/12/2026 15:35" },
-  { id: 6, binName: "Poubelle C", fillRate: 25, source: "Simulée", timestamp: "17/12/2026 15:40" },
-];
+import { getPoubelles } from "./services/poubelleService";
 
 function App() {
   const { user, logout } = useAuth();
   const [activePage, setActivePage] = useState("Dashboard");
-  const [bins, setBins] = useState(INITIAL_BINS);
-  const [collections, setCollections] = useState([]);
+
+  const [bins, setBins] = useState([]);
+  const [collections] = useState([]);
+  const [measurements] = useState([]);
+
   const [ledState, setLedState] = useState(false);
-  const [measurements] = useState(INITIAL_MEASUREMENTS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Déclarer une collecte et vider la poubelle
-  const emptyBin = (id) => {
-    const bin = bins.find((item) => item.id === id);
-
-    if (!bin || bin.level === 0) return;
-
-    const newCollection = {
-      id: `${Date.now()}-${id}`,
-      binName: bin.name,
-      zone: bin.zone,
-      date: new Date().toLocaleString("fr-FR"),
-    };
-
-    setCollections((previous) => [newCollection, ...previous]);
-
-    setBins((previous) =>
-      previous.map((item) =>
-        item.id === id ? { ...item, level: 0 } : item
-      )
-    );
-  };
-
-  // Recevoir la déclaration depuis la page Collectes
+  // Récupérer les poubelles depuis le Backend
   useEffect(() => {
-    const handleCollection = (event) => {
-      emptyBin(event.detail.binId);
+    const loadPoubelles = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getPoubelles();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Le format des données reçues est incorrect.");
+        }
+
+        const formattedBins = data.map((bin) => ({
+          ...bin,
+          id: bin._id,
+          level: Number(bin.lastFillRate) || 0,
+          zone:
+            typeof bin.zoneId === "object"
+              ? bin.zoneId?.name || "Zone non renseignée"
+              : bin.zoneId || "Zone non renseignée",
+          source: "Backend",
+        }));
+
+        setBins(formattedBins);
+      } catch (err) {
+        console.error("Erreur de récupération des poubelles :", err);
+        setError(err.message || "Impossible de charger les poubelles.");
+      } finally {
+        setLoading(false);
+      }
     };
 
-    window.addEventListener("declare-collection", handleCollection);
+    loadPoubelles();
+  }, []);
 
-    return () => {
-      window.removeEventListener("declare-collection", handleCollection);
-    };
-  }, [bins]);
+  // Le Backend ne possède pas encore de route pour vider une poubelle.
+  const emptyBin = () => {
+    alert("La fonction vider une poubelle n'est pas encore disponible dans le Backend.");
+  };
 
   const handleLogout = () => {
     logout();
@@ -172,7 +148,19 @@ return <Login />;
         />
 
         <div className="page-content">
-          {pages[activePage] || pages.Dashboard}
+
+          {loading && (
+            <p>Chargement des poubelles...</p>
+          )}
+
+          {error && (
+            <p style={{ color: "red", padding: "15px" }}>
+              Erreur : {error}
+            </p>
+          )}
+
+          {!loading && !error && pages[activePage]}
+
         </div>
       </main>
     </div>
