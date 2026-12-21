@@ -1,40 +1,40 @@
-
 import { useState } from "react";
-import { useAuth } from "../contexts/AuthContext"; // AJOUT : utilisation du contexte d'authentification
+import { useAuth } from "../contexts/AuthContext";
 
 function Login() {
-  const { login } = useAuth(); // AJOUT : récupération de la fonction login depuis AuthContext
+  const { login, register } = useAuth(); // AJOUT : on récupère aussi register
 
-  // MODIFICATION : remplacement de name par email
+  const [mode, setMode] = useState("login"); // AJOUT : "login" ou "register"
+  const [fullName, setFullName] = useState(""); // AJOUT : nom complet (inscription)
   const [email, setEmail] = useState("");
-
-  // AJOUT : champ mot de passe
   const [password, setPassword] = useState("");
-
   const [error, setError] = useState("");
-
-  // AJOUT : gestion de l'état de chargement
   const [loading, setLoading] = useState(false);
 
-  // MODIFICATION : fonction asynchrone pour communiquer avec le Backend
+  const isRegister = mode === "register";
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      // AJOUT : appel de la fonction login depuis AuthContext
-      // Elle envoie l'email et le mot de passe au Backend
+      if (isRegister) {
+        // AJOUT : créer le compte USER, puis se connecter automatiquement
+        await register({ fullName, email, password });
+      }
       await login({ email, password });
-
     } catch (err) {
-      // AJOUT : affichage du message d'erreur en cas d'échec
       setError(err.message);
-
     } finally {
-      // AJOUT : arrêt du chargement après la réponse
       setLoading(false);
     }
+  };
+
+  // AJOUT : basculer entre connexion et inscription
+  const switchMode = () => {
+    setMode(isRegister ? "login" : "register");
+    setError("");
   };
 
   return (
@@ -43,18 +43,35 @@ function Login() {
         <div className="login-logo">♻</div>
 
         <h1>Smart Waste</h1>
-        <p className="login-subtitle">
-          Management System
-        </p>
+        <p className="login-subtitle">Management System</p>
 
         <div className="login-divider"></div>
 
-        <h2>Bienvenue !</h2>
+        <h2>{isRegister ? "Créer un compte" : "Bienvenue !"}</h2>
         <p className="login-description">
-          Connectez-vous à votre espace de gestion.
+          {isRegister
+            ? "Remplissez les informations pour vous inscrire."
+            : "Connectez-vous à votre espace de gestion."}
         </p>
 
-        {/* MODIFICATION : champ email à la place du nom d'utilisateur */}
+        {/* AJOUT : champ nom complet, visible seulement en inscription */}
+        {isRegister && (
+          <div className="login-field">
+            <label htmlFor="fullName">Nom complet</label>
+            <input
+              id="fullName"
+              type="text"
+              placeholder="Entrez votre nom complet"
+              value={fullName}
+              onChange={(event) => {
+                setFullName(event.target.value);
+                setError("");
+              }}
+              required
+            />
+          </div>
+        )}
+
         <div className="login-field">
           <label htmlFor="email">Adresse email</label>
           <input
@@ -70,13 +87,16 @@ function Login() {
           />
         </div>
 
-        {/* AJOUT : champ mot de passe */}
         <div className="login-field">
           <label htmlFor="password">Mot de passe</label>
           <input
             id="password"
             type="password"
-            placeholder="Entrez votre mot de passe"
+            placeholder={
+              isRegister
+                ? "Minimum 8 caractères"
+                : "Entrez votre mot de passe"
+            }
             value={password}
             onChange={(event) => {
               setPassword(event.target.value);
@@ -86,23 +106,35 @@ function Login() {
           />
         </div>
 
-        {/* Conservation de l'affichage des erreurs */}
-        {error && (
-          <p className="login-error">{error}</p>
-        )}
+        {error && <p className="login-error">{error}</p>}
 
-        {/* MODIFICATION : bouton avec gestion du chargement */}
-        <button
-          className="login-submit"
-          type="submit"
-          disabled={loading}
-        >
-          {loading ? "Connexion..." : "Se connecter"}
+        <button className="login-submit" type="submit" disabled={loading}>
+          {loading
+            ? "Veuillez patienter..."
+            : isRegister
+            ? "S'inscrire"
+            : "Se connecter"}
           {!loading && <span> →</span>}
         </button>
 
+        {/* AJOUT : lien pour changer de mode */}
         <p className="login-footer">
-          Smart Waste Management © 2026
+          {isRegister ? "Vous avez déjà un compte ? " : "Pas de compte ? "}
+          <button
+            type="button"
+            onClick={switchMode}
+            style={{
+              background: "none",
+              border: "none",
+              color: "inherit",
+              textDecoration: "underline",
+              cursor: "pointer",
+              padding: 0,
+              font: "inherit",
+            }}
+          >
+            {isRegister ? "Se connecter" : "Créer un compte"}
+          </button>
         </p>
       </form>
     </div>

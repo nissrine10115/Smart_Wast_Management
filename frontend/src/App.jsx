@@ -15,6 +15,8 @@ import Statistiques from "./pages/Statistiques";
 
 import { useAuth } from "./contexts/AuthContext";
 import { getPoubelles } from "./services/poubelleService";
+import { getMeasurements } from "./services/measurementService";
+import { getZones } from "./services/zoneService";
 
 function App() {
   const { user, logout } = useAuth();
@@ -22,8 +24,8 @@ function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [bins, setBins] = useState([]);
   const [collections] = useState([]);
-  const [measurements] = useState([]);
-
+const [measurements, setMeasurements] = useState([]);
+const [zones, setZones] = useState([]);
   const [ledState, setLedState] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -76,23 +78,59 @@ function App() {
         if (!cancelled) {
           setBins(formattedBins);
         }
-      } catch (err) {
+        //-------------Modification pour récupérer les mesures----------------
+          // Charger les mesures (une erreur ici ne bloque pas les poubelles)
+        try {
+          const measurementsData = await getMeasurements();
+
+          if (!cancelled) {
+            setMeasurements(
+              Array.isArray(measurementsData)
+                ? measurementsData
+                : measurementsData?.data || measurementsData?.measurements || []
+            );
+          }
+          //-----------------ici-----------------
+             
+          
+        } catch (err) {
+          console.error("Erreur de récupération des mesures :", err);
+      } 
+//-----------modification pour récupérer les zones----------------
+
+        // Charger les zones (une erreur ici ne bloque pas les poubelles)
+        try {
+          const zonesData = await getZones();
+
+          if (!cancelled) {
+            setZones(
+              Array.isArray(zonesData)
+                ? zonesData
+                : zonesData?.data || zonesData?.zones || []
+            );
+          }
+        } catch (err) {
+          console.error("Erreur de récupération des zones :", err);
+        }
+//--------------------------------------------------------------
+
+     } catch (err) {
         console.error(
           "Erreur de récupération des poubelles :",
-          err
+          
         );
 
         if (!cancelled) {
           setError(
             err.message || "Impossible de charger les poubelles."
-          );
+          )
         }
       } finally {
         if (!cancelled) {
           setLoading(false);
         }
       }
-    };
+    };    
 
     loadPoubelles();
 
@@ -156,7 +194,7 @@ function App() {
     ),
 
     Zones: (
-      <Zones bins={bins} />
+      <Zones bins={bins} zones={zones} />
     ),
 
     Collectes: (

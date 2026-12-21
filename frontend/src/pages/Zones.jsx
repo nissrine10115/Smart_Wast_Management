@@ -1,5 +1,4 @@
-
-function Zones({ bins = [] }) {
+function Zones({ bins = [], zones = [] }) {
   const getStatus = (level) => {
     if (level >= 80) return "Critique";
     if (level >= 50) return "Moyen";
@@ -12,22 +11,9 @@ function Zones({ bins = [] }) {
     return "green-fill";
   };
 
-  // Regrouper les poubelles par zone
-  const zones = bins.reduce((result, bin) => {
-    const zoneName =
-      typeof bin.zoneId === "object"
-        ? bin.zoneId?.name || "Zone non renseignée"
-        : bin.zone || bin.zoneId || "Zone non renseignée";
-
-    if (!result[zoneName]) {
-      result[zoneName] = [];
-    }
-
-    result[zoneName].push(bin);
-    return result;
-  }, {});
-
-  const zoneList = Object.entries(zones);
+  // Récupérer l'identifiant de la zone d'une poubelle
+  const getZoneId = (bin) =>
+    typeof bin.zoneId === "object" ? bin.zoneId?._id : bin.zoneId;
 
   return (
     <section className="section">
@@ -40,22 +26,29 @@ function Zones({ bins = [] }) {
         </div>
 
         <span className="equipment-count">
-          {zoneList.length} zones surveillées
+          {zones.length} zones surveillées
         </span>
       </div>
 
       <div className="zone-cards">
-        {zoneList.map(([zoneName, zoneBins]) => {
-          const average = Math.round(
-            zoneBins.reduce(
-              (sum, bin) =>
-                sum + Number(bin.lastFillRate ?? bin.level ?? 0),
-              0
-            ) / zoneBins.length
+        {zones.map((zone) => {
+          // Poubelles qui appartiennent à cette zone
+          const zoneBins = bins.filter(
+            (bin) => getZoneId(bin) === zone._id
           );
 
+          const average = zoneBins.length
+            ? Math.round(
+                zoneBins.reduce(
+                  (sum, bin) =>
+                    sum + Number(bin.lastFillRate ?? bin.level ?? 0),
+                  0
+                ) / zoneBins.length
+              )
+            : 0;
+
           return (
-            <div className="zone-card" key={zoneName}>
+            <div className="zone-card" key={zone._id}>
               <div className="zone-card-header">
                 <div className="zone-symbol">📍</div>
 
@@ -64,7 +57,11 @@ function Zones({ bins = [] }) {
                 </span>
               </div>
 
-              <h3>{zoneName}</h3>
+              <h3>{zone.name}</h3>
+
+              {zone.description && (
+                <p className="zone-bin-name">{zone.description}</p>
+              )}
 
               <p className="zone-bin-name">
                 {zoneBins.length} équipement(s)
@@ -92,7 +89,7 @@ function Zones({ bins = [] }) {
         })}
       </div>
 
-      {bins.length === 0 && (
+      {zones.length === 0 && (
         <div className="empty-message">
           Aucune zone disponible.
         </div>
