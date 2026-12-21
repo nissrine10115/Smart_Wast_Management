@@ -8,14 +8,15 @@ const mqtt = require("mqtt");
 const saveMeasurement = require("../services/measurementService");
 
 // Se connecter au broker Mosquitto installé sur notre ordinateur
-const client = mqtt.connect("mqtt://localhost:1883");
-
+const client = mqtt.connect(
+    process.env.MQTT_URL || "mqtt://localhost:1883"
+);
 // Vérifier si la connexion avec Mosquitto est réussie
 client.on("connect", () => {
     console.log("Connexion MQTT réussie !");
 
     // S'abonner au topic qui reçoit les mesures de la Poubelle A
-    client.subscribe("smartwaste/binA/measurement", (error) => {
+    client.subscribe("swm-team13-demo-7f3a91c2/binA/measurement", (error) => {
 
         // Vérifier si l'abonnement a réussi
         if (!error) {

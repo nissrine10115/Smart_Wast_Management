@@ -46,7 +46,7 @@ const sendLedCommand = async (deviceId, userId, type) => {
         // إرسال الأمر إلى ESP32 عبر MQTT
         await new Promise((resolve, reject) => {
             mqttClient.publish(
-                "smartwaste/binA/command",
+                "swm-team13-demo-7f3a91c2/binA/command",
                 payload,
                 (error) => {
                     if (error) {

@@ -40,8 +40,7 @@ function LedControl({ ledState, onToggle }) {
       </div>
 
       <p className="led-note">
-        Mode simulation : la commande sera envoyée à l'ESP32 après
-        l'intégration MQTT.
+       Commande envoyée à l'ESP32 via MQTT.
       </p>
     </section>
   );

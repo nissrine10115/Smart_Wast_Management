@@ -17,6 +17,7 @@ import { useAuth } from "./contexts/AuthContext";
 import { getPoubelles } from "./services/poubelleService";
 import { getMeasurements } from "./services/measurementService";
 import { getZones } from "./services/zoneService";
+import { sendCommand } from "./services/commandService";
 
 function App() {
   const { user, logout } = useAuth();
@@ -145,6 +146,24 @@ const [zones, setZones] = useState([]);
       "La fonction vider une poubelle n'est pas encore disponible dans le Backend."
     );
   };
+  //---------------modification pour envoyer une commande LED----------------
+  // Envoyer une commande LED au Backend
+const handleToggleLed = async (newState) => {
+  try {
+    await sendCommand(
+      "ESP32_A",
+      newState ? "LED_ON" : "LED_OFF"
+    );
+
+    setLedState(newState);
+  } catch (err) {
+    console.error("Erreur commande LED :", err);
+    alert(
+      err.message || "Impossible d'envoyer la commande LED."
+    );
+  }
+};
+//----------------------------------------------------------------------
 
   // Déconnexion
   const handleLogout = () => {
@@ -181,7 +200,7 @@ const [zones, setZones] = useState([]);
         average={average}
         emptyBin={emptyBin}
         ledState={ledState}
-        onToggleLed={setLedState}
+        onToggleLed={handleToggleLed}
         measurements={measurements}
       />
     ),
