@@ -12,24 +12,43 @@ import Zones from "./pages/Zones";
 import Collectes from "./pages/Collectes";
 import Alertes from "./pages/Alertes";
 import Statistiques from "./pages/Statistiques";
-import { useAuth } from "./contexts/AuthContext";
 
+import { useAuth } from "./contexts/AuthContext";
 import { getPoubelles } from "./services/poubelleService";
 
 function App() {
   const { user, logout } = useAuth();
-  const [activePage, setActivePage] = useState("Dashboard");
 
+  const [activePage, setActivePage] = useState("Dashboard");
   const [bins, setBins] = useState([]);
   const [collections] = useState([]);
   const [measurements] = useState([]);
 
   const [ledState, setLedState] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Récupérer les poubelles depuis le Backend
+  // Récupérer les poubelles uniquement après la connexion
   useEffect(() => {
+    // Si l'utilisateur n'est pas connecté, ne pas appeler le backend
+    if (!user) {
+      setBins([]);
+      setLoading(false);
+      setError("");
+      return;
+    }
+
+    // Vérifier la présence du token JWT
+    const token = localStorage.getItem("token");
+
+    if (!token || token === "undefined" || token === "null") {
+      setError("Token manquant. Veuillez vous reconnecter.");
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
     const loadPoubelles = async () => {
       try {
         setLoading(true);
@@ -38,7 +57,9 @@ function App() {
         const data = await getPoubelles();
 
         if (!Array.isArray(data)) {
-          throw new Error("Le format des données reçues est incorrect.");
+          throw new Error(
+            "Le format des données reçues est incorrect."
+          );
         }
 
         const formattedBins = data.map((bin) => ({
@@ -52,41 +73,68 @@ function App() {
           source: "Backend",
         }));
 
-        setBins(formattedBins);
+        if (!cancelled) {
+          setBins(formattedBins);
+        }
       } catch (err) {
-        console.error("Erreur de récupération des poubelles :", err);
-        setError(err.message || "Impossible de charger les poubelles.");
+        console.error(
+          "Erreur de récupération des poubelles :",
+          err
+        );
+
+        if (!cancelled) {
+          setError(
+            err.message || "Impossible de charger les poubelles."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     loadPoubelles();
-  }, []);
 
-  // Le Backend ne possède pas encore de route pour vider une poubelle.
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  // Le Backend ne possède pas encore de route pour vider une poubelle
   const emptyBin = () => {
-    alert("La fonction vider une poubelle n'est pas encore disponible dans le Backend.");
+    alert(
+      "La fonction vider une poubelle n'est pas encore disponible dans le Backend."
+    );
   };
 
+  // Déconnexion
   const handleLogout = () => {
     logout();
     setActivePage("Dashboard");
     setLedState(false);
+    setBins([]);
+    setError("");
   };
 
+  // Calcul de la moyenne
   const average = bins.length
     ? Math.round(
         bins.reduce((sum, bin) => sum + bin.level, 0) / bins.length
       )
     : 0;
 
-  const critical = bins.filter((bin) => bin.level >= 80).length;
+  // Nombre de poubelles critiques
+  const critical = bins.filter(
+    (bin) => bin.level >= 80
+  ).length;
 
+  // Trier les poubelles du niveau le plus élevé au plus faible
   const sortedBins = [...bins].sort(
     (a, b) => b.level - a.level
   );
 
+  // Pages de l'application
   const pages = {
     Dashboard: (
       <Dashboard
@@ -101,7 +149,10 @@ function App() {
     ),
 
     Poubelles: (
-      <Poubelles bins={bins} emptyBin={emptyBin} />
+      <Poubelles
+        bins={bins}
+        emptyBin={emptyBin}
+      />
     ),
 
     Zones: (
@@ -128,9 +179,10 @@ function App() {
     ),
   };
 
+  // Afficher la page de connexion si l'utilisateur n'est pas connecté
   if (!user) {
-return <Login />; 
- }
+    return <Login />;
+  }
 
   return (
     <div className="app-container">
@@ -148,7 +200,6 @@ return <Login />;
         />
 
         <div className="page-content">
-
           {loading && (
             <p>Chargement des poubelles...</p>
           )}
@@ -160,7 +211,6 @@ return <Login />;
           )}
 
           {!loading && !error && pages[activePage]}
-
         </div>
       </main>
     </div>
