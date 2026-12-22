@@ -1,77 +1,94 @@
-// Il contiendra le code qui permettra à notre Backend
-// Node.js de se connecter au broker Mosquitto
-// et de recevoir les messages des poubelles.
 
-// Importer la bibliothèque MQTT pour communiquer avec Mosquitto
+// Importer la bibliothèque MQTT
 const mqtt = require("mqtt");
-// Importer la fonction qui enregistre les mesures dans MongoDB
+
+// Importer le service qui enregistre les mesures dans MongoDB
 const saveMeasurement = require("../services/measurementService");
 
-// Se connecter au broker Mosquitto installé sur notre ordinateur
+// Connexion au broker MQTT
 const client = mqtt.connect(
     process.env.MQTT_URL || "mqtt://localhost:1883"
 );
-// Vérifier si la connexion avec Mosquitto est réussie
+
+// Topic de réception des mesures de la Poubelle A
+const measurementTopic = "swm-team13-demo-7f3a91c2/binA/measurement";
+
+// Vérifier la connexion MQTT
 client.on("connect", () => {
     console.log("Connexion MQTT réussie !");
 
-    // S'abonner au topic qui reçoit les mesures de la Poubelle A
-    client.subscribe("swm-team13-demo-7f3a91c2/binA/measurement", (error) => {
-
-        // Vérifier si l'abonnement a réussi
-        if (!error) {
+    client.subscribe(measurementTopic, (error) => {
+        if (error) {
+            console.error("Erreur abonnement MQTT :", error.message);
+        } else {
             console.log("Backend abonné au topic de la Poubelle A !");
         }
     });
 });
 
-// Détecter et afficher les erreurs de connexion MQTT
+// Détecter les erreurs MQTT
 client.on("error", (error) => {
     console.error("Erreur MQTT :", error.message);
-});//------------------------------------------
-// Écouter les messages reçus depuis les poubelles
+});
+
+// Recevoir les messages MQTT
 client.on("message", (topic, message) => {
 
+    // Convertir le message reçu en texte
+    const messageText = message.toString();
+
+    // Afficher les informations brutes du message
+    console.log("--------------------------");
+    console.log("TOPIC RECU :", topic);
+    console.log("MESSAGE RECU :", JSON.stringify(messageText));
+
     try {
-        // Convertir le message reçu en texte
-        const messageText = message.toString();
+        // Vérifier le topic
+        if (topic !== measurementTopic) {
+            console.error("Topic inattendu :", topic);
+            return;
+        }
 
-        // Convertir le texte en objet JavaScript
+        // Convertir le JSON en objet JavaScript
         const data = JSON.parse(messageText);
-        //verifier  que le topic est bien celui attenedu pour la poubelle A,sinon afficher un message d'erreur et ne pas traiter le message .
-        if (topic !== "smartwaste/binA/measurement") {
-    console.error("Topic inattendu :", topic);
-    return;
-}
 
-       // Vérifier les informations obligatoires et leurs types
-if (
-    typeof data.deviceId !== "string" ||
-    data.deviceId.trim() === "" ||
-    typeof data.fillLevel !== "number" ||
-    !Number.isFinite(data.fillLevel) ||
-    data.fillLevel < 0 ||
-    data.fillLevel > 100 ||
-    !["real", "simulated"].includes(data.source)
-) {
-    console.error("Données de mesure invalides !");
-    return;
-}
+        // Vérifier les données obligatoires
+        if (
+            typeof data.deviceId !== "string" ||
+            data.deviceId.trim() === "" ||
+            typeof data.fillLevel !== "number" ||
+            !Number.isFinite(data.fillLevel) ||
+            data.fillLevel < 0 ||
+            data.fillLevel > 100 ||
+            !["real", "simulated"].includes(data.source)
+        ) {
+            console.error("Données de mesure invalides !");
+            return;
+        }
 
-        // Afficher les informations reçues
+        // Afficher les données reçues
         console.log("Topic reçu :", topic);
         console.log("Données reçues :", data);
-        // Appeler le service pour enregistrer la mesure reçue dans MongoDB
-         saveMeasurement(data)
-    .then((measurement) => {//s'exécute si l'enregistrement réussit.
-        console.log("Mesure enregistrée avec succès :", measurement);
-    })
-    .catch((error) => {
-        console.error("Erreur lors de l'enregistrement :", error.message);
-    });
-    } catch (error) {//récupère l'erreur si l'enregistrement échoue.
-        console.error("Erreur : message JSON invalide !");
+
+        // Enregistrer la mesure dans MongoDB
+        saveMeasurement(data)
+            .then((measurement) => {
+                console.log(
+                    "Mesure enregistrée avec succès :",
+                    measurement
+                );
+            })
+            .catch((error) => {
+                console.error(
+                    "Erreur lors de l'enregistrement :",
+                    error.message
+                );
+            });
+
+    } catch (error) {
+        console.error("ERREUR JSON :", error.message);
     }
 });
-// Exporter le client MQTT pour l'utiliser dans les autres fichiers
+
+// Exporter le client MQTT
 module.exports = client;
