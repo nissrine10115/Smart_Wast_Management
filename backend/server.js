@@ -10,7 +10,7 @@ Il configure et démarre le serveur Express, établit la connexion
 require("dotenv").config();
 
 // Importer le client MQTT
-const mqttClient = require("./mqtt/mqttClient");
+const mqttClient = require("./src/mqtt/mqttClient");
 
 // Importer Express
 const express = require("express");
@@ -19,16 +19,16 @@ const express = require("express");
 const cors = require("cors");
 
 // Importer la connexion à MongoDB
-const connectDB = require("./config/db");
+const connectDB = require("./src/config/db");
 
 // Importer les routes
-const poubelleRoutes = require("./routes/poubelleRoutes");
-const alertRoutes = require("./routes/alertRoutes");
-const commandRoutes = require("./routes/commandRoutes");
-const measurementRoutes = require("./routes/measurementRoutes");
-const emptyingRecordRoutes = require("./routes/emptyRecordRoutes");
-const zoneRoutes = require("./routes/zoneRoutes");
-const authRoutes = require("./routes/authRoutes");
+const poubelleRoutes = require("./src/routes/poubelleRoutes");
+const alertRoutes = require("./src/routes/alertRoutes");
+const commandRoutes = require("./src/routes/commandRoutes");
+const measurementRoutes = require("./src/routes/measurementRoutes");
+const emptyingRecordRoutes = require("./src/routes/emptyRecordRoutes");
+const zoneRoutes = require("./src/routes/zoneRoutes");
+const authRoutes = require("./src/routes/authRoutes");
 
 // Créer l'application Express
 const app = express();

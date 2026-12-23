@@ -1,12 +1,11 @@
-
 import { useState, useEffect } from "react";
 import "./App.css";
 
-// Importation des composants principaux
+// 1. Composants principaux
 import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
 
-// Importation des pages
+// 2. Pages
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Poubelles from "./pages/Poubelles";
@@ -15,15 +14,20 @@ import Collectes from "./pages/Collectes";
 import Alertes from "./pages/Alertes";
 import Statistiques from "./pages/Statistiques";
 
-// Importation du contexte d'authentification
+// 3. Contexte d'authentification
 import { useAuth } from "./contexts/AuthContext";
 
-// Importation des services Backend
-import { getPoubelles } from "./services/poubelleService";
+// 4. Services Backend
+import {
+  getPoubelles,
+  emptyPoubelle
+} from "./services/poubelleService";
+
 import { getMeasurements } from "./services/measurementService";
 import { getZones } from "./services/zoneService";
 import { sendCommand } from "./services/commandService";
 import { getAlerts, closeAlert } from "./services/alertService";
+import { getCollections } from "./services/collectionService";
 
 function App() {
   const { user, logout } = useAuth();
@@ -33,7 +37,7 @@ function App() {
 
   // États des données récupérées depuis MongoDB
   const [bins, setBins] = useState([]);
-  const [collections] = useState([]);
+  const [collections, setCollections] = useState([]);
   const [measurements, setMeasurements] = useState([]);
   const [zones, setZones] = useState([]);
   const [alerts, setAlerts] = useState([]);
@@ -260,12 +264,45 @@ function App() {
   // ==================================================
 
   // La route Backend de vidange n'est pas encore intégrée ici.
-  const emptyBin = () => {
-    alert(
-      "La fonction vider une poubelle n'est pas encore disponible dans le Backend."
-    );
-  };
+ const emptyBin = async (binId) => {
+  try {
+    if (!binId) {
+      throw new Error("Identifiant de la poubelle manquant.");
+    }
 
+    // Envoyer la demande de vidange au Backend
+    await emptyPoubelle(binId);
+
+    // Récupérer les poubelles actualisées depuis MongoDB
+    const data = await getPoubelles();
+
+    const formattedBins = data.map((bin) => ({
+      ...bin,
+      id: bin._id,
+      level: Number(bin.lastFillRate) || 0,
+      zone:
+        typeof bin.zoneId === "object"
+          ? bin.zoneId?.name || "Zone non renseignée"
+          : bin.zoneId || "Zone non renseignée",
+      source: "Backend",
+    }));
+// Actualiser l'affichage des poubelles
+setBins(formattedBins);
+
+// Actualiser l'historique des collectes
+const collectionsData = await getCollections();
+setCollections(collectionsData);
+
+alert("La collecte a été enregistrée avec succès !");
+
+} catch (err) {
+  console.error("Erreur lors de la vidange :", err);
+
+  alert(
+    err.message || "Impossible d'enregistrer la collecte."
+  );
+}
+};
   // ==================================================
   // 5. GESTION DE LA DÉCONNEXION
   // ==================================================
@@ -335,14 +372,14 @@ function App() {
     Zones: (
       <Zones bins={bins} zones={zones} />
     ),
-
-    // Page des collectes
-    Collectes: (
-      <Collectes
-        sortedBins={sortedBins}
-        collections={collections}
-      />
-    ),
+// Page des collectes
+Collectes: (
+  <Collectes
+    sortedBins={sortedBins}
+    collections={collections}
+    onDeclareCollection={emptyBin} // MODIFICATION : connecter la déclaration au Backend
+  />
+),
 
     // Page des alertes
     // NOUVEAU : transmettre les alertes réelles et la fonction de fermeture

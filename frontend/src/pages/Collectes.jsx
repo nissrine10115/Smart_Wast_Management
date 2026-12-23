@@ -1,17 +1,31 @@
 
 import { useState } from "react";
 
-function Collectes({ sortedBins = [], collections = [] }) {
+// MODIFICATION 1 : Ajouter onDeclareCollection pour recevoir
+// la fonction de vidage depuis App.jsx.
+function Collectes({
+  sortedBins = [],
+  collections = [],
+  onDeclareCollection
+}) {
   const [selectedBin, setSelectedBin] = useState("");
 
-  const handleSubmit = (e) => {
+  // MODIFICATION 2 : Remplacer l'ancien alert par un appel
+  // à la fonction Backend pour enregistrer la collecte.
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!selectedBin) return;
 
-    alert(
-      "La déclaration de collecte sera activée lorsque l'API Backend correspondante sera disponible."
-    );
+    try {
+      await onDeclareCollection(selectedBin);
+
+      // Réinitialiser la sélection après le succès.
+      setSelectedBin("");
+
+    } catch (error) {
+      console.error("Erreur lors de la déclaration :", error);
+    }
   };
 
   const getLevel = (bin) =>

@@ -168,7 +168,7 @@ if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
 
         // Récupérer l'identifiant de l'utilisateur depuis le JWT
         const userId = req.user.id;
-
+  
         // Rechercher la poubelle
         const poubelle = await Poubelle.findById(poubelleId);
 

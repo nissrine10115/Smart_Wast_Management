@@ -29,3 +29,9 @@ export async function deletePoubelle(id) {
     method: "DELETE",
   });
 }
+// Vider une poubelle
+export async function emptyPoubelle(id) {
+  return await apiRequest(`/poubelles/${id}/empty`, {
+    method: "PATCH",
+  });
+}
