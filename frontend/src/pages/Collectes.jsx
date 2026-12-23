@@ -1,8 +1,6 @@
 
 import { useState } from "react";
 
-// MODIFICATION 1 : Ajouter onDeclareCollection pour recevoir
-// la fonction de vidage depuis App.jsx.
 function Collectes({
   sortedBins = [],
   collections = [],
@@ -10,8 +8,7 @@ function Collectes({
 }) {
   const [selectedBin, setSelectedBin] = useState("");
 
-  // MODIFICATION 2 : Remplacer l'ancien alert par un appel
-  // à la fonction Backend pour enregistrer la collecte.
+  // Déclarer une collecte
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -20,7 +17,7 @@ function Collectes({
     try {
       await onDeclareCollection(selectedBin);
 
-      // Réinitialiser la sélection après le succès.
+      // Réinitialiser la sélection après le succès
       setSelectedBin("");
 
     } catch (error) {
@@ -28,30 +25,30 @@ function Collectes({
     }
   };
 
+  // Récupérer le niveau de remplissage
   const getLevel = (bin) =>
     Math.min(
       100,
       Math.max(0, Number(bin.lastFillRate ?? bin.level) || 0)
     );
 
-  const getZone = (bin) =>
-    typeof bin.zoneId === "object"
-      ? bin.zoneId?.name || "Zone non renseignée"
-      : bin.zone || bin.zoneId || "Zone non renseignée";
-
   return (
     <div className="section">
+
       <div className="section-heading">
         <h2>Gestion des collectes</h2>
         <span>{collections.length} collectes effectuées</span>
       </div>
 
+      {/* Formulaire de collecte */}
       <div className="collection-form">
         <h3>Déclarer une collecte</h3>
         <p>Sélectionnez la poubelle qui vient d'être vidée.</p>
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="bin-select">Choisir une poubelle</label>
+          <label htmlFor="bin-select">
+            Choisir une poubelle
+          </label>
 
           <select
             id="bin-select"
@@ -77,21 +74,30 @@ function Collectes({
         </form>
       </div>
 
+      {/* Priorité des collectes */}
       <div className="collection-panel">
         <h3>Priorité des collectes</h3>
 
         {sortedBins.length === 0 ? (
-          <p className="empty-message">Aucune poubelle disponible.</p>
+          <p className="empty-message">
+            Aucune poubelle disponible.
+          </p>
         ) : (
           sortedBins.map((bin, index) => (
-            <div className="priority-item" key={bin._id || bin.id}>
-              <strong>{index + 1}. {bin.name}</strong>
+            <div
+              className="priority-item"
+              key={bin._id || bin.id}
+            >
+              <strong>
+                {index + 1}. {bin.name}
+              </strong>
               <span>{getLevel(bin)}%</span>
             </div>
           ))
         )}
       </div>
 
+      {/* Historique des collectes */}
       <div className="collection-panel">
         <h3>Historique des collectes</h3>
 
@@ -106,17 +112,26 @@ function Collectes({
               key={collection._id || collection.id}
             >
               <div>
-                <strong>{collection.binName}</strong>
-                <p>{collection.zone || "Zone non renseignée"}</p>
+                <strong>
+                  {collection.poubelleId?.name || "Poubelle inconnue"}
+                </strong>
+
+                <p>
+                  {collection.poubelleId?.zoneId?.name ||
+                    "Zone non renseignée"}
+                </p>
               </div>
 
               <span>
-                {collection.date || collection.createdAt || ""}
+                {collection.emptiedAt
+                  ? new Date(collection.emptiedAt).toLocaleString("fr-FR")
+                  : ""}
               </span>
             </div>
           ))
         )}
       </div>
+
     </div>
   );
 }
