@@ -34,8 +34,7 @@ const mongoose = require("mongoose");
 const getAllPoubelles = async (req, res) => {
     try {
         // Rechercher toutes les poubelles dans MongoDB
-        const poubelles = await Poubelle.find();
-
+const poubelles = await Poubelle.find().populate("zoneId");
         // Envoyer les poubelles au format JSON avec le statut 200
         res.status(200).json(poubelles);
 
@@ -51,13 +50,14 @@ const getAllPoubelles = async (req, res) => {
 const createPoubelle = async (req, res) => {
     try {
         // Récupérer les informations envoyées dans le corps de la requête
-        const { name, type, zoneId } = req.body;
+        const { name, type, zoneId ,threshold } = req.body;
 
         // Créer une nouvelle poubelle dans MongoDB
         const nouvellePoubelle = await Poubelle.create({
             name,
             type,
-            zoneId
+            zoneId,
+            threshold
         });
 
         // Envoyer la nouvelle poubelle avec le statut 201 (création réussie)
@@ -87,12 +87,12 @@ const updatePoubelle = async (req, res) => {
         const { id } = req.params;
 
         // Récupérer les nouvelles informations envoyées par le client
-        const { name, type, state, threshold } = req.body;
+        const { name, type, state, threshold, zoneId } = req.body;
 
         // Rechercher la poubelle et mettre à jour ses informations
         const poubelleModifiee = await Poubelle.findByIdAndUpdate(
             id,
-            { name, type, state, threshold },
+            { name, type, state, threshold, zoneId },
             { new: true, runValidators: true }
         );
  //- new: true : retourne la version modifiée.

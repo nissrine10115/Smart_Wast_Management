@@ -18,10 +18,12 @@ import CommandesESP32 from "./pages/CommandesESP32";
 
 // 3. Contexte d'authentification
 import { useAuth } from "./contexts/AuthContext";
-
 // 4. Services Backend
 import {
   getPoubelles,
+  createPoubelle,
+  updatePoubelle,
+  deletePoubelle,
   emptyPoubelle
 } from "./services/poubelleService";
 
@@ -49,6 +51,29 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+
+
+  // Actualiser les poubelles depuis MongoDB
+const refreshBins = async () => {
+  const data = await getPoubelles();
+
+  if (!Array.isArray(data)) {
+    throw new Error("Format des poubelles invalide.");
+  }
+
+  const formattedBins = data.map((bin) => ({
+    ...bin,
+    id: bin._id,
+    level: Number(bin.lastFillRate) || 0,
+    zone:
+      typeof bin.zoneId === "object"
+        ? bin.zoneId?.name || "Zone non renseignée"
+        : bin.zoneId || "Zone non renseignée",
+    source: "Backend",
+  }));
+
+  setBins(formattedBins);
+};
   // =========================================
   // 1. CHARGEMENT DES DONNÉES
   // =========================================
@@ -176,6 +201,52 @@ const loadData = async () => {
     };
   }, [user]);
 
+
+// Ajouter une poubelle
+const handleCreateBin = async (poubelle) => {
+  try {
+    await createPoubelle(poubelle);
+    await refreshBins();
+    alert("Poubelle ajoutée avec succès !");
+  } catch (err) {
+    alert(err.message || "Erreur lors de l'ajout.");
+    throw err;
+  }
+};
+
+// Modifier une poubelle
+const handleUpdateBin = async (id, poubelle) => {
+  try {
+    await updatePoubelle(id, poubelle);
+    await refreshBins();
+    alert("Poubelle modifiée avec succès !");
+  } catch (err) {
+    alert(err.message || "Erreur lors de la modification.");
+    throw err;
+  }
+};
+
+// Supprimer une poubelle
+const handleDeleteBin = async (id) => {
+  try {
+    if (!window.confirm("Voulez-vous vraiment supprimer cette poubelle ?")) {
+      return;
+    }
+
+    await deletePoubelle(id);
+    await refreshBins();
+    alert("Poubelle supprimée avec succès !");
+  } catch (err) {
+    alert(err.message || "Erreur lors de la suppression.");
+    throw err;
+  }
+};
+
+
+
+
+
+
   // =========================================
   // 2. COMMANDES LED ESP32
   // =========================================
@@ -240,22 +311,9 @@ const loadData = async () => {
     // Envoyer la demande de vidange au Backend
     await emptyPoubelle(binId);
 
-    // Récupérer les poubelles actualisées depuis MongoDB
-    const data = await getPoubelles();
-
-    const formattedBins = data.map((bin) => ({
-      ...bin,
-      id: bin._id,
-      level: Number(bin.lastFillRate) || 0,
-      zone:
-        typeof bin.zoneId === "object"
-          ? bin.zoneId?.name || "Zone non renseignée"
-          : bin.zoneId || "Zone non renseignée",
-      source: "Backend",
-    }));
-// Actualiser l'affichage des poubelles
-setBins(formattedBins);
-
+  
+  // Actualiser les poubelles depuis MongoDB
+await refreshBins();
 // Actualiser l'historique des collectes
 const collectionsData = await getCollections();
 
@@ -328,14 +386,17 @@ alert("La collecte a été enregistrée avec succès !");
         measurements={measurements}
       />
     ),
-
-    Poubelles: (
-      <Poubelles
-        bins={bins}
-        emptyBin={emptyBin}
-      />
-    ),
-
+Poubelles: (
+  <Poubelles
+    bins={bins}
+    zones={zones}
+    user={user}
+    emptyBin={emptyBin}
+    onCreateBin={handleCreateBin}
+    onUpdateBin={handleUpdateBin}
+    onDeleteBin={handleDeleteBin}
+  />
+),
     Zones: (
       <Zones
         bins={bins}

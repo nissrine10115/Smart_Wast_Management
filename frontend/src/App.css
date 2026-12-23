@@ -1582,3 +1582,184 @@ footer {
     padding: 12px;
   }
 }
+/* =====================================
+   GESTION ADMIN DES POUBELLES
+===================================== */
+
+/* Bouton Ajouter */
+
+.add-bin-btn {
+  border: none;
+  background: #176b4d;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.add-bin-btn:hover {
+  background: #124d30;
+  transform: translateY(-2px);
+}
+
+/* Formulaire ajout / modification */
+
+.bin-form {
+  background: white;
+  border: 1px solid #e5ebe7;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(20, 60, 40, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.bin-form h3 {
+  color: #183d2d;
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  color: #315c48;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dce6df;
+  border-radius: 8px;
+  background: #fbfdfb;
+  color: #183d2d;
+  font-size: 13px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #28764d;
+  box-shadow: 0 0 0 3px rgba(39, 150, 83, 0.1);
+}
+
+.form-group small {
+  color: #b45309;
+  font-size: 11px;
+}
+
+/* Boutons du formulaire */
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+
+.form-actions button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.form-actions button[type="submit"] {
+  background: #176b4d;
+  color: white;
+}
+
+.form-actions button[type="submit"]:hover {
+  background: #124d30;
+}
+
+.form-actions button[type="button"] {
+  background: #edf1ee;
+  color: #456153;
+}
+
+.form-actions button[type="button"]:hover {
+  background: #dce5df;
+}
+
+/* Conteneur de chaque poubelle */
+
+.bin-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Boutons Modifier / Supprimer */
+
+.bin-admin-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.bin-admin-actions button {
+  flex: 1;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.bin-admin-actions button:first-child {
+  background: #e4f5eb;
+  color: #16834d;
+}
+
+.bin-admin-actions button:first-child:hover {
+  background: #c8ecd7;
+}
+
+.bin-admin-actions button:last-child {
+  background: #feeceb;
+  color: #b42318;
+}
+
+.bin-admin-actions button:last-child:hover {
+  background: #fbd5d2;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .add-bin-btn {
+    width: 100%;
+  }
+
+  .section-heading.bins-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .bin-form {
+    padding: 18px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
