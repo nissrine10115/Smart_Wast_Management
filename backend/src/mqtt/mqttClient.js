@@ -12,7 +12,6 @@ const client = mqtt.connect(
 
 // Topic de réception des mesures de la Poubelle A
 const measurementTopic = "swm-team13-demo-7f3a91c2/binA/measurement";
-
 // Vérifier la connexion MQTT
 client.on("connect", () => {
     console.log("Connexion MQTT réussie !");

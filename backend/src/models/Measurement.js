@@ -5,23 +5,28 @@ const mongoose = require("mongoose");
 const measurementSchema = new mongoose.Schema({
 
     // La poubelle concernée par la mesure
-    //poubelleId : obligatoire, car chaque mesure concerne une poubelle, même virtuelle.
-    //Chaque mesure doit être liée à une poubelle précise.
     poubelleId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Poubelle",
         required: true
     },
-//deviceId : facultatif, car seules les mesures de la poubelle physique A proviennent de l'ESP32. Les poubelles B et C sont simulées.
-    // L'appareil qui a envoyé la mesure (facultatif pour les poubelles virtuelles)
+
+    // L'appareil qui a envoyé la mesure
     deviceId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Device",
         default: null
     },
 
+    // Distance mesurée par le capteur HC-SR04 (en cm)
+    // Facultative pour les poubelles simulées
+    distance: {
+        type: Number,
+        min: 0,
+        default: null
+    },
+
     // Pourcentage de remplissage de la poubelle
-    //fillLevel accepte uniquement les valeurs entre 0 et 100
     fillLevel: {
         type: Number,
         required: true,
@@ -48,4 +53,3 @@ const measurementSchema = new mongoose.Schema({
 const Measurement = mongoose.model("Measurement", measurementSchema);
 
 module.exports = Measurement;
-`   `
