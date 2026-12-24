@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Zones
+method: GET
+url: '{{base_url}}/api/zones'
+order: 3000

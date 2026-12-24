@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Measurements
+method: GET
+url: '{{base_url}}/api/measurements'
+order: 4000

@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Emptying Records
+method: GET
+url: '{{base_url}}/api/emptying-records'
+order: 6000

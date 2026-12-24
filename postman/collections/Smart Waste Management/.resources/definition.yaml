@@ -1,0 +1,11 @@
+$kind: collection
+name: Smart Waste Management
+variables:
+  - key: base_url
+    value: 'http://localhost:3000'
+  - key: token
+    value: ''
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'

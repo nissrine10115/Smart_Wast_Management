@@ -1,0 +1,12 @@
+$kind: http-request
+name: Send Command
+method: POST
+url: '{{base_url}}/api/commands'
+order: 7000
+body:
+  type: json
+  content: |-
+    {
+      "deviceId": "ESP32_A",
+      "type": "LED_OFF"
+    }
