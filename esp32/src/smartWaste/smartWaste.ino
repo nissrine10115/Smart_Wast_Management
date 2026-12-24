@@ -11,31 +11,39 @@ const char* password = "12345678";
 
 // ==================================================
 // 2. CONFIGURATION MQTT
-// =========================== =======================
+// ==================================================
 
 const char* mqtt_server = "192.168.137.1";
 const int mqtt_port = 1883;
 
-// Topic de reception des mesures par le backend
-const char* topic_telemetry ="swm-team13-demo-7f3a91c2/binA/measurement";
+const char* topic_telemetry =
+  "swm-team13-demo-7f3a91c2/binA/measurement";
 
-// Topic de statut de l'ESP32
-const char* topic_status ="swm-team13-demo-7f3a91c2/binA/status";
+const char* topic_status =
+  "swm-team13-demo-7f3a91c2/binA/status";
+
+const char* topic_command =
+  "swm-team13-demo-7f3a91c2/binA/command";
 
 // ==================================================
-// 3. CONFIGURATION HC-SR04
+// 3. CONFIGURATION HC-SR04 + LED
 // ==================================================
 
 const int trigPin = 25;
 const int echoPin = 26;
+const int ledPin = 18;
 
 // ==================================================
 // 4. CALIBRATION DE LA POUBELLE
 // ==================================================
 
-const float distances[] = {12.30, 7.20, 5.90, 2.39, 1.99};
+const float distances[] = {
+  12.30, 7.20, 5.90, 2.39, 1.99
+};
 
-const float fillPercentages[] = {0.0, 30.0, 50.0, 75.0, 90.0};
+const float fillPercentages[] = {
+  0.0, 30.0, 50.0, 75.0, 90.0
+};
 
 const int calibrationPoints = 5;
 
@@ -72,12 +80,43 @@ void connectWiFi() {
 }
 
 // ==================================================
-// 7. MESURE DE LA DISTANCE
+// 7. RECEPTION DES COMMANDES LED VIA MQTT
+// ==================================================
+
+void callback(char* topic, byte* payload, unsigned int length) {
+
+  String message = "";
+
+  for (unsigned int i = 0; i < length; i++) {
+    message += (char)payload[i];
+  }
+
+  Serial.print("Commande recue : ");
+  Serial.println(message);
+
+  if (message.indexOf("LED_ON") >= 0) {
+
+    digitalWrite(ledPin, HIGH);
+
+    Serial.println("LED ALLUMEE");
+
+  }
+
+  else if (message.indexOf("LED_OFF") >= 0) {
+
+    digitalWrite(ledPin, LOW);
+
+    Serial.println("LED ETEINTE");
+
+  }
+}
+
+// ==================================================
+// 8. MESURE DE LA DISTANCE
 // ==================================================
 
 float measureDistance() {
 
-  // Envoi d'une impulsion ultrasonore
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
 
@@ -86,30 +125,25 @@ float measureDistance() {
 
   digitalWrite(trigPin, LOW);
 
-  // Reception du signal Echo
   long duration = pulseIn(echoPin, HIGH, 30000);
 
-  // Verification de la mesure
   if (duration == 0) {
     return -1;
   }
 
-  // Conversion du temps en distance (cm)
   return duration * 0.0343 / 2.0;
 }
 
 // ==================================================
-// 8. CALCUL DU TAUX DE REMPLISSAGE
+// 9. CALCUL DU TAUX DE REMPLISSAGE
 // ==================================================
 
 float calculateFillLevel(float distance) {
 
-  // Poubelle vide
   if (distance >= distances[0]) {
     return 0.0;
   }
 
-  // Interpolation entre les points de calibration
   for (int i = 0; i < calibrationPoints - 1; i++) {
 
     if (distance <= distances[i] &&
@@ -125,7 +159,6 @@ float calculateFillLevel(float distance) {
     }
   }
 
-  // Estimation entre 90 % et 100 %
   float fillLevel =
     90.0 +
     (distances[4] - distance) *
@@ -135,7 +168,7 @@ float calculateFillLevel(float distance) {
 }
 
 // ==================================================
-// 9. CONNEXION MQTT
+// 10. CONNEXION MQTT
 // ==================================================
 
 void connectMQTT() {
@@ -144,7 +177,6 @@ void connectMQTT() {
 
     Serial.print("Connexion au broker MQTT...");
 
-    // Configuration du Last Will and Testament
     if (client.connect(
       "ESP32_A",
       topic_status,
@@ -155,8 +187,14 @@ void connectMQTT() {
 
       Serial.println("MQTT connecte avec succes !");
 
-      // Publication de l'etat de connexion
       client.publish(topic_status, "online", true);
+
+      // Souscription au topic des commandes LED
+      if (client.subscribe(topic_command)) {
+        Serial.println("Abonne au topic des commandes LED !");
+      } else {
+        Serial.println("Erreur abonnement topic LED !");
+      }
 
     } else {
 
@@ -169,34 +207,40 @@ void connectMQTT() {
 }
 
 // ==================================================
-// 10. INITIALISATION
+// 11. INITIALISATION
 // ==================================================
 
 void setup() {
 
   Serial.begin(115200);
 
-  // Configuration des broches du capteur
+  // Configuration des broches
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
+
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
 
   // Connexion WiFi
   connectWiFi();
 
-  // Configuration du broker MQTT
+  // Configuration MQTT
   client.setServer(mqtt_server, mqtt_port);
+
+  // Activation de la reception des commandes
+  client.setCallback(callback);
 
   // Connexion MQTT
   connectMQTT();
 }
 
 // ==================================================
-// 11. BOUCLE PRINCIPALE
+// 12. BOUCLE PRINCIPALE
 // ==================================================
 
 void loop() {
 
-  // Verification de la connexion WiFi
+  // Verification WiFi
   if (WiFi.status() != WL_CONNECTED) {
 
     Serial.println("WiFi deconnecte, reconnexion...");
@@ -207,12 +251,12 @@ void loop() {
     return;
   }
 
-  // Verification de la connexion MQTT
+  // Verification MQTT
   if (!client.connected()) {
     connectMQTT();
   }
 
-  // Maintenir la connexion MQTT active
+  // Reception des commandes MQTT
   client.loop();
 
   // Mesure toutes les 5 secondes
@@ -220,15 +264,12 @@ void loop() {
 
     lastMeasurement = millis();
 
-    // Mesurer la distance
     float distance = measureDistance();
 
     if (distance > 0) {
 
-      // Calculer le taux de remplissage
       float fillLevel = calculateFillLevel(distance);
 
-      // Afficher les resultats
       Serial.println("-------------------------");
 
       Serial.print("Distance : ");
@@ -239,7 +280,7 @@ void loop() {
       Serial.print(fillLevel, 2);
       Serial.println(" %");
 
-      // Creer le message JSON
+      // Creation JSON
       String payload = "{";
 
       payload += "\"deviceId\":\"ESP32_A\",";
@@ -249,7 +290,7 @@ void loop() {
 
       payload += "}";
 
-      // Envoyer les donnees au backend via MQTT
+      // Envoi des mesures au backend
       if (client.publish(topic_telemetry, payload.c_str())) {
 
         Serial.println("Mesure envoyee par MQTT :");
