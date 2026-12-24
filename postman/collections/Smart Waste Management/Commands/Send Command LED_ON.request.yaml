@@ -1,0 +1,13 @@
+$kind: http-request
+name: Send Command LED_ON
+description: 'Allumer la LED de l''ESP32 (utilisateur connecté). deviceId est l''identifiant texte du device (ex. ESP32_A), type = LED_ON.'
+method: POST
+url: '{{base_url}}/api/commands'
+order: 2000
+body:
+  type: json
+  content: |-
+    {
+      "deviceId": "ESP32_A",
+      "type": "LED_ON"
+    }

@@ -1,0 +1,13 @@
+$kind: http-request
+name: Send Command LED_OFF
+description: 'Éteindre la LED de l''ESP32 (utilisateur connecté). deviceId est l''identifiant texte du device (ex. ESP32_A), type = LED_OFF.'
+method: POST
+url: '{{base_url}}/api/commands'
+order: 1000
+body:
+  type: json
+  content: |-
+    {
+      "deviceId": "ESP32_A",
+      "type": "LED_OFF"
+    }

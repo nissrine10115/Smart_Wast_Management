@@ -1,0 +1,20 @@
+$kind: http-request
+name: Update Poubelle
+description: 'Modifier une poubelle (ADMIN uniquement). Champs possibles : name, type, state (ACTIVE, INACTIVE ou OFFLINE), threshold, zoneId.'
+method: PUT
+url: '{{base_url}}/api/poubelles/:id'
+order: 3000
+pathVariables:
+  - key: id
+    value: '{{poubelle_id}}'
+    description: ID de la poubelle
+body:
+  type: json
+  content: |-
+    {
+      "name": "Poubelle C modifiée",
+      "type": "PAPER",
+      "state": "ACTIVE",
+      "threshold": 85,
+      "zoneId": "{{zone_id}}"
+    }

@@ -1,0 +1,4 @@
+$kind: collection
+name: Commands
+description: Commandes LED_ON / LED_OFF envoyées aux ESP32 via MQTT.
+order: 6000

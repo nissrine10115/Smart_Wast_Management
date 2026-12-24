@@ -1,0 +1,6 @@
+$kind: http-request
+name: Get Alerts
+description: Liste des alertes (par exemple THRESHOLD_REACHED) avec la poubelle concernée.
+method: GET
+url: '{{base_url}}/api/alerts'
+order: 1000

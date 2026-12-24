@@ -1,0 +1,10 @@
+$kind: http-request
+name: Empty Poubelle
+description: 'Vider une poubelle (ADMIN ou USER connecté). Enregistre un historique de vidage, remet lastFillRate à 0 et ferme les alertes actives. Pas de body.'
+method: PATCH
+url: '{{base_url}}/api/poubelles/:id/empty'
+order: 5000
+pathVariables:
+  - key: id
+    value: '{{poubelle_id}}'
+    description: ID de la poubelle

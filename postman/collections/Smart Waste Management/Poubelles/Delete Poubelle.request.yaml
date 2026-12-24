@@ -1,0 +1,10 @@
+$kind: http-request
+name: Delete Poubelle
+description: 'Supprimer une poubelle (ADMIN uniquement). Attention : suppression définitive.'
+method: DELETE
+url: '{{base_url}}/api/poubelles/:id'
+order: 4000
+pathVariables:
+  - key: id
+    value: '{{poubelle_id}}'
+    description: ID de la poubelle

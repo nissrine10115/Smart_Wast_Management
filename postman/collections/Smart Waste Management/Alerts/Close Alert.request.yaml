@@ -1,0 +1,10 @@
+$kind: http-request
+name: Close Alert
+description: 'Fermer une alerte (ADMIN uniquement). Passe le statut à CLOSED et enregistre closedAt. Pas de body.'
+method: PATCH
+url: '{{base_url}}/api/alerts/:id/close'
+order: 2000
+pathVariables:
+  - key: id
+    value: '{{alert_id}}'
+    description: ID de l'alerte

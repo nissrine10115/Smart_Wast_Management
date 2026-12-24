@@ -1,5 +1,0 @@
-$kind: http-request
-name: Get Alerts
-method: GET
-url: '{{base_url}}/api/alerts'
-order: 5000

@@ -1,10 +1,25 @@
 $kind: collection
 name: Smart Waste Management
+description: |-
+  API REST du projet Smart Waste Management (Node.js, Express, MongoDB, MQTT, ESP32).
+  Étapes : 1) exécuter Authentication > Login (le token est enregistré dans {{token}}), 2) utiliser les autres requêtes.
+  Les routes protégées utilisent Bearer Token. Certaines routes sont réservées au rôle ADMIN.
 variables:
   - key: base_url
     value: 'http://localhost:3000'
+    description: Adresse du serveur backend
   - key: token
     value: ''
+    description: Token JWT rempli automatiquement par Login
+  - key: poubelle_id
+    value: ''
+    description: ID MongoDB d'une poubelle (à renseigner)
+  - key: zone_id
+    value: ''
+    description: ID MongoDB d'une zone (à renseigner)
+  - key: alert_id
+    value: ''
+    description: ID MongoDB d'une alerte (à renseigner)
 auth:
   type: bearer
   credentials:

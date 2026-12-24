@@ -1,0 +1,16 @@
+$kind: http-request
+name: Register
+description: 'Inscription d''un nouvel utilisateur (rôle USER par défaut). Champs obligatoires : fullName, email, password (8 caractères minimum). Route publique.'
+method: POST
+url: '{{base_url}}/api/auth/register'
+order: 1000
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "fullName": "Nom Prénom",
+      "email": "user@smartwaste.com",
+      "password": "MotDePasse123"
+    }

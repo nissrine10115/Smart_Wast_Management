@@ -1,0 +1,4 @@
+$kind: collection
+name: Measurements
+description: Mesures des capteurs ESP32.
+order: 4000

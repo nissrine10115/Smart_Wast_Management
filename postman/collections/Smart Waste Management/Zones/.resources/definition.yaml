@@ -1,0 +1,4 @@
+$kind: collection
+name: Zones
+description: Zones de collecte.
+order: 3000

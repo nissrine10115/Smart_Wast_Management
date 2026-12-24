@@ -1,0 +1,4 @@
+$kind: collection
+name: Poubelles
+description: Gestion des poubelles. Création, modification et suppression réservées à ADMIN.
+order: 2000

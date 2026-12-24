@@ -1,0 +1,4 @@
+$kind: collection
+name: Alerts
+description: Alertes de remplissage. La fermeture est réservée à ADMIN.
+order: 5000

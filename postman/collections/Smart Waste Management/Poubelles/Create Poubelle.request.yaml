@@ -1,0 +1,15 @@
+$kind: http-request
+name: Create Poubelle
+description: 'Ajouter une poubelle (ADMIN uniquement). Obligatoires : name, type (PLASTIC, PAPER, ORGANIC ou GENERAL), zoneId. Optionnel : threshold (80 par défaut).'
+method: POST
+url: '{{base_url}}/api/poubelles'
+order: 2000
+body:
+  type: json
+  content: |-
+    {
+      "name": "Poubelle C",
+      "type": "PAPER",
+      "zoneId": "{{zone_id}}",
+      "threshold": 80
+    }

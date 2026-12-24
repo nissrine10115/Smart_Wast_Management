@@ -1,5 +1,6 @@
 $kind: http-request
 name: Get Emptying Records
+description: Historique des vidages des poubelles (poubelle, utilisateur, niveau avant vidage, date).
 method: GET
 url: '{{base_url}}/api/emptying-records'
 order: 6000

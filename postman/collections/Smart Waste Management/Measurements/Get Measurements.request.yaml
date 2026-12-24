@@ -1,0 +1,6 @@
+$kind: http-request
+name: Get Measurements
+description: 'Liste des mesures envoyées par les capteurs ESP32 (distance, fillLevel). Attention : la réponse peut être volumineuse.'
+method: GET
+url: '{{base_url}}/api/measurements'
+order: 4000

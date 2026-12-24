@@ -1,0 +1,6 @@
+$kind: http-request
+name: Get Poubelles
+description: Liste de toutes les poubelles avec leur zone (utilisateur connecté).
+method: GET
+url: '{{base_url}}/api/poubelles'
+order: 1000

@@ -1,0 +1,4 @@
+$kind: collection
+name: Authentication
+description: Inscription et connexion (routes publiques).
+order: 1000
