@@ -1,4 +1,4 @@
-
+```cpp
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <time.h>
@@ -7,7 +7,6 @@
 // 1. CONFIGURATION
 // ==================================================
 
-// IMPORTANT : remplace par tes propres identifiants Wi-Fi
 const char* ssid = "test";
 const char* password = "12345678";
 
@@ -19,7 +18,7 @@ const bool USE_SIMULATION = false;
 const char* mqtt_server = "192.168.137.1";
 const int mqtt_port = 1883;
 
-// Topics actuels : compatibles avec le backend existant
+// MQTT Topics
 const char* topic_telemetry =
   "swm-team13-demo-7f3a91c2/binA/measurement";
 
@@ -35,7 +34,10 @@ const char* topic_command =
 
 const int trigPin = 25;
 const int echoPin = 26;
-const int ledPin = 18;
+
+const int ledRed = 18;
+const int ledOrange = 19;
+const int ledGreen = 21;
 
 // ==================================================
 // 3. CALIBRATION
@@ -82,6 +84,7 @@ void connectWiFi() {
 // ==================================================
 
 void callback(char* topic, byte* payload, unsigned int length) {
+
   if (String(topic) != topic_command) return;
 
   String message;
@@ -94,12 +97,20 @@ void callback(char* topic, byte* payload, unsigned int length) {
   Serial.println(message);
 
   if (message.indexOf("LED_ON") >= 0) {
-    digitalWrite(ledPin, HIGH);
-    Serial.println("LED ALLUMEE");
+
+    digitalWrite(ledRed, HIGH);
+    digitalWrite(ledOrange, HIGH);
+    digitalWrite(ledGreen, HIGH);
+
+    Serial.println("TOUTES LES LEDS ALLUMEES");
   }
   else if (message.indexOf("LED_OFF") >= 0) {
-    digitalWrite(ledPin, LOW);
-    Serial.println("LED ETEINTE");
+
+    digitalWrite(ledRed, LOW);
+    digitalWrite(ledOrange, LOW);
+    digitalWrite(ledGreen, LOW);
+
+    Serial.println("TOUTES LES LEDS ETEINTES");
   }
 }
 
@@ -108,6 +119,7 @@ void callback(char* topic, byte* payload, unsigned int length) {
 // ==================================================
 
 float measureDistance() {
+
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
 
@@ -115,21 +127,60 @@ float measureDistance() {
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
 
-  long duration = pulseIn(echoPin, HIGH, 30000);
+  unsigned long duration = pulseIn(echoPin, HIGH, 40000);
 
   if (duration == 0) return -1;
 
-  return duration * 0.0343 / 2.0;
+  float distance = (duration * 0.0343) / 2.0;
+
+  return distance;
 }
 
 // ==================================================
-// 8. CALCUL REMPLISSAGE
+// 8. CALCUL DISTANCE MOYENNE
+// ==================================================
+
+float measureAverageDistance() {
+
+  float totalDistance = 0;
+  int validMeasurements = 0;
+
+  for (int i = 0; i < 3; i++) {
+
+    float distance = measureDistance();
+
+    if (distance > 0) {
+
+      totalDistance += distance;
+      validMeasurements++;
+
+      Serial.print("Mesure ");
+      Serial.print(i + 1);
+      Serial.print(" : ");
+      Serial.print(distance, 2);
+      Serial.println(" cm");
+    }
+
+    delay(100);
+  }
+
+  if (validMeasurements == 0) {
+    return -1;
+  }
+
+  return totalDistance / validMeasurements;
+}
+
+// ==================================================
+// 9. CALCUL REMPLISSAGE
 // ==================================================
 
 float calculateFillLevel(float distance) {
+
   if (distance >= distances[0]) return 0;
 
   for (int i = 0; i < calibrationPoints - 1; i++) {
+
     if (distance <= distances[i] &&
         distance >= distances[i + 1]) {
 
@@ -147,10 +198,43 @@ float calculateFillLevel(float distance) {
 }
 
 // ==================================================
-// 9. SIMULATION
+// 10. CONTROLE LED SELON DISTANCE
+// ==================================================
+
+void updateLED(float distance) {
+
+  if (distance > 4.0) {
+
+    digitalWrite(ledGreen, HIGH);
+    digitalWrite(ledOrange, LOW);
+    digitalWrite(ledRed, LOW);
+
+    Serial.println("LED VERTE - Niveau normal");
+  }
+  else if (distance > 2.0) {
+
+    digitalWrite(ledGreen, LOW);
+    digitalWrite(ledOrange, HIGH);
+    digitalWrite(ledRed, LOW);
+
+    Serial.println("LED ORANGE - Niveau moyen");
+  }
+  else {
+
+    digitalWrite(ledGreen, LOW);
+    digitalWrite(ledOrange, LOW);
+    digitalWrite(ledRed, HIGH);
+
+    Serial.println("LED ROUGE - Poubelle presque pleine");
+  }
+}
+
+// ==================================================
+// 11. SIMULATION
 // ==================================================
 
 float simulateFillLevel() {
+
   simulatedLevel += 5;
 
   if (simulatedLevel > 100) {
@@ -161,7 +245,7 @@ float simulateFillLevel() {
 }
 
 // ==================================================
-// 10. DATE ET HEURE
+// 12. DATE ET HEURE
 // ==================================================
 
 void initializeTime() {
@@ -169,6 +253,7 @@ void initializeTime() {
 }
 
 String getTimestamp() {
+
   time_t now = time(nullptr);
 
   if (now < 100000) {
@@ -179,10 +264,11 @@ String getTimestamp() {
 }
 
 // ==================================================
-// 11. CONNEXION MQTT NON BLOQUANTE
+// 13. CONNEXION MQTT
 // ==================================================
 
 void connectMQTT() {
+
   if (client.connected() || WiFi.status() != WL_CONNECTED) {
     return;
   }
@@ -202,6 +288,7 @@ void connectMQTT() {
     true,
     "offline"
   )) {
+
     Serial.println("MQTT connecté !");
 
     client.publish(topic_status, "online", true);
@@ -211,24 +298,28 @@ void connectMQTT() {
     }
   }
   else {
+
     Serial.print("Erreur MQTT : ");
     Serial.println(client.state());
   }
 }
 
 // ==================================================
-// 12. ENVOI DES MESURES
+// 14. ENVOI DES MESURES
 // ==================================================
 
 void sendMeasurement() {
+
   float distance = -1;
   float fillLevel = 0;
 
   if (USE_SIMULATION) {
+
     fillLevel = simulateFillLevel();
   }
   else {
-    distance = measureDistance();
+
+    distance = measureAverageDistance();
 
     if (distance <= 0) {
       Serial.println("Aucune mesure détectée !");
@@ -236,11 +327,14 @@ void sendMeasurement() {
     }
 
     fillLevel = calculateFillLevel(distance);
+
+    updateLED(distance);
   }
 
   String source = USE_SIMULATION ? "simulated" : "real";
 
   String payload = "{";
+
   payload += "\"deviceId\":\"ESP32_A\",";
   payload += "\"timestamp\":\"" + getTimestamp() + "\",";
   payload += "\"source\":\"" + source + "\",";
@@ -254,10 +348,21 @@ void sendMeasurement() {
 
   Serial.println("-------------------------");
   Serial.println("Source : " + source);
-  Serial.println("Remplissage : " + String(fillLevel) + "%");
+
+  if (!USE_SIMULATION) {
+    Serial.print("Distance : ");
+    Serial.print(distance, 2);
+    Serial.println(" cm");
+  }
+
+  Serial.print("Remplissage : ");
+  Serial.print(fillLevel, 2);
+  Serial.println("%");
+
   Serial.println(payload);
 
   if (client.connected()) {
+
     if (client.publish(topic_telemetry, payload.c_str())) {
       Serial.println("Mesure envoyée avec succès !");
     }
@@ -268,19 +373,28 @@ void sendMeasurement() {
 }
 
 // ==================================================
-// 13. INITIALISATION
+// 15. INITIALISATION
 // ==================================================
 
 void setup() {
+
   Serial.begin(115200);
 
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
-  pinMode(ledPin, OUTPUT);
 
-  digitalWrite(ledPin, LOW);
+  pinMode(ledRed, OUTPUT);
+  pinMode(ledOrange, OUTPUT);
+  pinMode(ledGreen, OUTPUT);
+
+  digitalWrite(trigPin, LOW);
+
+  digitalWrite(ledRed, LOW);
+  digitalWrite(ledOrange, LOW);
+  digitalWrite(ledGreen, LOW);
 
   WiFi.mode(WIFI_STA);
+
   client.setServer(mqtt_server, mqtt_port);
   client.setCallback(callback);
 
@@ -291,10 +405,11 @@ void setup() {
 }
 
 // ==================================================
-// 14. BOUCLE PRINCIPALE
+// 16. BOUCLE PRINCIPALE
 // ==================================================
 
 void loop() {
+
   connectWiFi();
 
   if (WiFi.status() == WL_CONNECTED) {
@@ -306,6 +421,7 @@ void loop() {
   }
 
   if (millis() - lastMeasurement >= measurementInterval) {
+
     lastMeasurement = millis();
 
     if (WiFi.status() == WL_CONNECTED && client.connected()) {
@@ -313,3 +429,4 @@ void loop() {
     }
   }
 }
+```
