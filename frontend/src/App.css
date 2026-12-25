@@ -1763,3 +1763,40 @@ footer {
     width: 100%;
   }
 }
+/* =====================================
+   SUPPRESSION HISTORIQUE DES MESURES
+===================================== */
+
+.delete-history-btn {
+  border: none;
+  background: #feeceb;
+  color: #b42318;
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.delete-history-btn:hover {
+  background: #fbd5d2;
+  transform: translateY(-2px);
+}
+
+.delete-history-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .delete-history-btn {
+    width: 100%;
+  }
+}

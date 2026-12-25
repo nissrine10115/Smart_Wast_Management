@@ -1,14 +1,15 @@
 
-function MeasurementHistory({ measurements }) {
+function MeasurementHistory({ measurements = [] }) {
   return (
-    <section className="section measurement-section">
+    <div className="measurement-section">
       <div className="section-heading">
-        <h2>Historique des mesures</h2>
         <span>{measurements.length} mesures</span>
       </div>
 
       {measurements.length === 0 ? (
-        <p className="empty-message">Aucune mesure disponible.</p>
+        <p className="empty-message">
+          Aucune mesure disponible.
+        </p>
       ) : (
         <div className="measurement-table-container">
           <table className="measurement-table">
@@ -23,8 +24,10 @@ function MeasurementHistory({ measurements }) {
 
             <tbody>
               {measurements.map((measurement) => (
-                <tr key={measurement.id}>
-                  <td><strong>{measurement.binName}</strong></td>
+                <tr key={measurement._id || measurement.id}>
+                  <td>
+                    <strong>{measurement.binName}</strong>
+                  </td>
                   <td>
                     <span className={`measurement-level ${
                       measurement.fillRate >= 80
@@ -44,7 +47,7 @@ function MeasurementHistory({ measurements }) {
           </table>
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

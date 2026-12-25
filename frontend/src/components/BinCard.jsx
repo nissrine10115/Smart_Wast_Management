@@ -74,8 +74,6 @@ function BinCard({ bin, onEmpty }) {
       </div>
 
       <div className="bin-footer">
-        <span>Source : {bin.source || "Backend"}</span>
-
         <button
           type="button"
           onClick={handleEmpty}

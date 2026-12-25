@@ -19,7 +19,6 @@ function Zones({ bins = [], zones = [] }) {
     <section className="section">
       <div className="bins-page-header">
         <div>
-          <h2>Gestion des zones</h2>
           <p>
             Surveillance des zones et de leurs équipements.
           </p>

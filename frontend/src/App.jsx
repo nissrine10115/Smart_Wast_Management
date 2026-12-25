@@ -27,7 +27,7 @@ import {
   emptyPoubelle
 } from "./services/poubelleService";
 
-import { getMeasurements } from "./services/measurementService";
+import { getMeasurements,deleteAllMeasurements } from "./services/measurementService";
 import { getZones } from "./services/zoneService";
 import { sendCommand } from "./services/commandService";
 import { getAlerts, closeAlert } from "./services/alertService";
@@ -242,9 +242,25 @@ const handleDeleteBin = async (id) => {
   }
 };
 
+// Supprimer tout l'historique des mesures
+const handleDeleteAllMeasurements = async () => {
+  try {
+    const confirmed = window.confirm(
+      "Attention ! Voulez-vous vraiment supprimer tout l'historique des mesures ?"
+    );
 
+    if (!confirmed) return;
 
+    await deleteAllMeasurements();
 
+    setMeasurements([]);
+
+    alert("Historique des mesures supprimé avec succès !");
+  } catch (err) {
+    console.error("Erreur suppression historique :", err);
+    alert(err.message || "Erreur lors de la suppression.");
+  }
+};
 
 
   // =========================================
@@ -384,6 +400,8 @@ alert("La collecte a été enregistrée avec succès !");
         ledState={ledState}
         onToggleLed={handleToggleLed}
         measurements={measurements}
+        user={user}
+        onDeleteAllMeasurements={handleDeleteAllMeasurements}
       />
     ),
 Poubelles: (

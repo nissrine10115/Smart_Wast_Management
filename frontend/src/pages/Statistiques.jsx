@@ -6,7 +6,9 @@ function Statistiques({ bins = [], average = 0, critical = 0 }) {
       Math.max(0, Number(bin.lastFillRate ?? bin.level) || 0)
     );
 
-  const normal = bins.filter((bin) => getLevel(bin) < 50).length;
+  const normal = bins.filter(
+    (bin) => getLevel(bin) < 50
+  ).length;
 
   const medium = bins.filter((bin) => {
     const level = getLevel(bin);
@@ -15,9 +17,9 @@ function Statistiques({ bins = [], average = 0, critical = 0 }) {
 
   return (
     <section className="section">
+
       <div className="bins-page-header">
         <div>
-          <h2>Statistiques</h2>
           <p>Vue globale des performances du système.</p>
         </div>
 
@@ -27,6 +29,7 @@ function Statistiques({ bins = [], average = 0, critical = 0 }) {
       </div>
 
       <div className="stats-grid">
+
         <div className="stat-card">
           <span>📊</span>
           <h3>{average}%</h3>
@@ -50,6 +53,7 @@ function Statistiques({ bins = [], average = 0, critical = 0 }) {
           <h3>{normal}</h3>
           <p>Poubelles normales</p>
         </div>
+
       </div>
 
       <div className="collection-panel">
@@ -71,7 +75,10 @@ function Statistiques({ bins = [], average = 0, critical = 0 }) {
                 : "green-fill";
 
             return (
-              <div className="stat-bin" key={bin._id || bin.id}>
+              <div
+                className="stat-bin"
+                key={bin._id || bin.id}
+              >
                 <div className="stat-bin-info">
                   <strong>{bin.name}</strong>
                   <span>{level}%</span>
@@ -88,6 +95,7 @@ function Statistiques({ bins = [], average = 0, critical = 0 }) {
           })
         )}
       </div>
+
     </section>
   );
 }

@@ -19,6 +19,12 @@ const poubelleSchema = new mongoose.Schema({
         enum: ["ACTIVE", "INACTIVE", "OFFLINE"],
         default: "ACTIVE"//Si nous créons une poubelle sans préciser son état, Mongoose lui attribuera automatiquement :state: "ACTIVE"
     },
+    // Mode de fonctionnement : réel ou simulé
+    mode: {
+        type: String,
+        enum: ["REAL", "SIMULATED"],
+        default: "SIMULATED"
+    },
 //Il représente le seuil de remplissage à partir duquel une alerte doit être déclenchée.
      threshold: {
         type: Number,

@@ -13,6 +13,8 @@ function Dashboard({
   ledState,
   onToggleLed,
   measurements = [],
+  user,
+  onDeleteAllMeasurements,
 }) {
   const alerts = bins.filter(
     (bin) => Number(bin.lastFillRate ?? bin.level ?? 0) >= 50
@@ -78,7 +80,24 @@ function Dashboard({
         )}
       </section>
 
-      <MeasurementHistory measurements={measurements} />
+      {/* Historique des mesures */}
+      <section className="section">
+        <div className="section-heading">
+          <h2>Historique des mesures</h2>
+
+          {user?.role === "ADMIN" && (
+            <button
+              className="delete-history-btn"
+              onClick={onDeleteAllMeasurements}
+              disabled={measurements.length === 0}
+            >
+              🗑️ Supprimer l'historique
+            </button>
+          )}
+        </div>
+
+        <MeasurementHistory measurements={measurements} />
+      </section>
 
       <section className="section">
         <div className="section-heading">

@@ -26,9 +26,11 @@ const poubelleRoutes = require("./src/routes/poubelleRoutes");
 const alertRoutes = require("./src/routes/alertRoutes");
 const commandRoutes = require("./src/routes/commandRoutes");
 const measurementRoutes = require("./src/routes/measurementRoutes");
+const simulateMeasurements = require("./src/services/simulationService");
 const emptyingRecordRoutes = require("./src/routes/emptyRecordRoutes");
 const zoneRoutes = require("./src/routes/zoneRoutes");
 const authRoutes = require("./src/routes/authRoutes");
+
 
 // Créer l'application Express
 const app = express();
@@ -59,8 +61,15 @@ app.get("/", (req, res) => {
 });
 
 // Démarrer le serveur après la connexion à MongoDB
+// Démarrer le serveur après la connexion à MongoDB
 const startServer = async () => {
     await connectDB();
+
+    // Lancer une première simulation
+    await simulateMeasurements();
+
+    // Répéter la simulation toutes les 30 secondes
+    setInterval(simulateMeasurements, 30000);
 
     app.listen(PORT, () => {
         console.log(`Serveur démarré sur http://localhost:${PORT}`);

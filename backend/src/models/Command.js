@@ -5,7 +5,7 @@ const mongoose = require("mongoose");
 const commandSchema = new mongoose.Schema({
 
     // L'appareil qui doit recevoir la commande
-    //Cette relation indique quel ESP32 doit recevoir la commande.
+    // Cette relation indique quel ESP32 doit recevoir la commande.
     deviceId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Device",
@@ -13,8 +13,8 @@ const commandSchema = new mongoose.Schema({
     },
 
     // L'utilisateur qui a envoyé la commande
-    //Cette relation permet de savoir quel utilisateur
-    //  a demandé l'exécution de la commande.
+    // Cette relation permet de savoir quel utilisateur
+    // a demandé l'exécution de la commande.
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
@@ -24,7 +24,7 @@ const commandSchema = new mongoose.Schema({
     // Type de commande
     type: {
         type: String,
-        enum: ["LED_ON", "LED_OFF"],
+        enum: ["LED_ON", "LED_OFF", "AUTO"],
         required: true
     },
 

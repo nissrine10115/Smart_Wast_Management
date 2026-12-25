@@ -1,10 +1,11 @@
-```cpp
+
 #include <WiFi.h>
 #include <PubSubClient.h>
+#include <ArduinoJson.h>
 #include <time.h>
 
 // ==================================================
-// 1. CONFIGURATION
+// 1. CONFIGURATION WIFI ET MQTT
 // ==================================================
 
 const char* ssid = "test";
@@ -14,19 +15,19 @@ const char* password = "12345678";
 // true  = valeurs simulées
 const bool USE_SIMULATION = false;
 
-// Broker MQTT
+// Adresse IP du PC qui héberge Mosquitto
 const char* mqtt_server = "192.168.137.1";
 const int mqtt_port = 1883;
 
 // MQTT Topics
 const char* topic_telemetry =
-  "swm-team13-demo-7f3a91c2/binA/measurement";
+  "kit-esp32/13/B/team2/telemetry";
 
 const char* topic_status =
-  "swm-team13-demo-7f3a91c2/binA/status";
+  "kit-esp32/13/B/team2/status";
 
 const char* topic_command =
-  "swm-team13-demo-7f3a91c2/binA/command";
+  "kit-esp32/13/B/team2/command";
 
 // ==================================================
 // 2. BROCHES
@@ -40,16 +41,22 @@ const int ledOrange = 19;
 const int ledGreen = 21;
 
 // ==================================================
-// 3. CALIBRATION
+// 3. CALIBRATION DE LA POUBELLE
+// Hauteur réelle : 12.30 cm
 // ==================================================
 
-const float distances[] = {12.30, 7.20, 5.90, 2.39, 1.99};
-const float percentages[] = {0, 30, 50, 75, 90};
+const float distances[] = {
+  12.30, 7.20, 5.90, 2.39, 1.99, 0.50
+};
 
-const int calibrationPoints = 5;
+const float percentages[] = {
+  0, 30, 50, 75, 90, 100
+};
+
+const int calibrationPoints = 6;
 
 // ==================================================
-// 4. OBJETS ET TEMPS
+// 4. OBJETS ET VARIABLES
 // ==================================================
 
 WiFiClient espClient;
@@ -63,15 +70,23 @@ const unsigned long measurementInterval = 5000;
 const unsigned long reconnectInterval = 5000;
 
 float simulatedLevel = 20;
+float lastFillLevel = 0;
+
+// false = automatique / true = manuel
+bool manualLEDMode = false;
 
 // ==================================================
-// 5. WIFI NON BLOQUANT
+// 5. CONNEXION WIFI NON BLOQUANTE
 // ==================================================
 
 void connectWiFi() {
-  if (WiFi.status() == WL_CONNECTED) return;
+
+  if (WiFi.status() == WL_CONNECTED) {
+    return;
+  }
 
   if (millis() - lastWiFiAttempt >= reconnectInterval) {
+
     lastWiFiAttempt = millis();
 
     Serial.println("Tentative de connexion Wi-Fi...");
@@ -80,37 +95,86 @@ void connectWiFi() {
 }
 
 // ==================================================
-// 6. COMMANDES LED
+// 6. CONTROLE DES LEDS VIA MQTT
 // ==================================================
 
 void callback(char* topic, byte* payload, unsigned int length) {
 
-  if (String(topic) != topic_command) return;
+  if (String(topic) != topic_command) {
+    return;
+  }
 
-  String message;
+  // تحويل الرسالة إلى String
+  String message = "";
 
   for (unsigned int i = 0; i < length; i++) {
     message += (char)payload[i];
   }
 
-  Serial.print("Commande reçue : ");
+  message.trim();
+
+  Serial.print("Message MQTT reçue : ");
   Serial.println(message);
 
-  if (message.indexOf("LED_ON") >= 0) {
+  // Lire le JSON reçu
+  JsonDocument doc;
 
-    digitalWrite(ledRed, HIGH);
-    digitalWrite(ledOrange, HIGH);
-    digitalWrite(ledGreen, HIGH);
+  DeserializationError error = deserializeJson(doc, message);
 
-    Serial.println("TOUTES LES LEDS ALLUMEES");
+  if (error) {
+    Serial.println("Erreur lecture JSON !");
+    return;
   }
-  else if (message.indexOf("LED_OFF") >= 0) {
 
-    digitalWrite(ledRed, LOW);
+  // Extraire la commande
+  const char* command = doc["command"];
+
+  if (command == nullptr) {
+    Serial.println("Commande manquante !");
+    return;
+  }
+
+  Serial.print("Commande reçue : ");
+  Serial.println(command);
+
+  // LED verte allumée manuellement
+  if (strcmp(command, "LED_ON") == 0) {
+
+    manualLEDMode = true;
+
+    digitalWrite(ledGreen, HIGH);
     digitalWrite(ledOrange, LOW);
-    digitalWrite(ledGreen, LOW);
+    digitalWrite(ledRed, LOW);
 
-    Serial.println("TOUTES LES LEDS ETEINTES");
+    Serial.println("LED VERTE ALLUMEE - MODE MANUEL");
+  }
+
+  // Toutes les LED éteintes manuellement
+  else if (strcmp(command, "LED_OFF") == 0) {
+
+    manualLEDMode = true;
+
+    digitalWrite(ledGreen, LOW);
+    digitalWrite(ledOrange, LOW);
+    digitalWrite(ledRed, LOW);
+
+    Serial.println("LED ETEINTES - MODE MANUEL");
+  }
+
+  // Retour au mode automatique
+  else if (strcmp(command, "AUTO") == 0) {
+
+    manualLEDMode = false;
+
+    // Réappliquer immédiatement le dernier niveau mesuré
+    updateLED(lastFillLevel);
+
+    Serial.println("MODE AUTOMATIQUE ACTIVE");
+  }
+
+  else {
+
+    Serial.println("Commande inconnue !");
   }
 }
 
@@ -129,7 +193,9 @@ float measureDistance() {
 
   unsigned long duration = pulseIn(echoPin, HIGH, 40000);
 
-  if (duration == 0) return -1;
+  if (duration == 0) {
+    return -1;
+  }
 
   float distance = (duration * 0.0343) / 2.0;
 
@@ -172,12 +238,14 @@ float measureAverageDistance() {
 }
 
 // ==================================================
-// 9. CALCUL REMPLISSAGE
+// 9. CALCUL DU POURCENTAGE DE REMPLISSAGE
 // ==================================================
 
 float calculateFillLevel(float distance) {
 
-  if (distance >= distances[0]) return 0;
+  if (distance >= distances[0]) {
+    return 0;
+  }
 
   for (int i = 0; i < calibrationPoints - 1; i++) {
 
@@ -194,16 +262,26 @@ float calculateFillLevel(float distance) {
     }
   }
 
-  return 90.0;
+  if (distance < distances[calibrationPoints - 1]) {
+    return 100;
+  }
+
+  return 0;
 }
 
 // ==================================================
-// 10. CONTROLE LED SELON DISTANCE
+// 10. CONTROLE AUTOMATIQUE DES LEDS
 // ==================================================
 
-void updateLED(float distance) {
+void updateLED(float fillLevel) {
 
-  if (distance > 4.0) {
+  // Le mode manuel a la priorité
+  if (manualLEDMode) {
+    return;
+  }
+
+  // Moins de 60% : LED verte
+  if (fillLevel < 60) {
 
     digitalWrite(ledGreen, HIGH);
     digitalWrite(ledOrange, LOW);
@@ -211,7 +289,9 @@ void updateLED(float distance) {
 
     Serial.println("LED VERTE - Niveau normal");
   }
-  else if (distance > 2.0) {
+
+  // De 60% à moins de 80% : LED orange
+  else if (fillLevel < 80) {
 
     digitalWrite(ledGreen, LOW);
     digitalWrite(ledOrange, HIGH);
@@ -219,6 +299,8 @@ void updateLED(float distance) {
 
     Serial.println("LED ORANGE - Niveau moyen");
   }
+
+  // 80% ou plus : LED rouge
   else {
 
     digitalWrite(ledGreen, LOW);
@@ -249,6 +331,7 @@ float simulateFillLevel() {
 // ==================================================
 
 void initializeTime() {
+
   configTime(0, 0, "pool.ntp.org", "time.google.com");
 }
 
@@ -264,7 +347,7 @@ String getTimestamp() {
 }
 
 // ==================================================
-// 13. CONNEXION MQTT
+// 13. CONNEXION MQTT + LAST WILL
 // ==================================================
 
 void connectMQTT() {
@@ -297,6 +380,7 @@ void connectMQTT() {
       Serial.println("Abonnement aux commandes réussi !");
     }
   }
+
   else {
 
     Serial.print("Erreur MQTT : ");
@@ -305,7 +389,7 @@ void connectMQTT() {
 }
 
 // ==================================================
-// 14. ENVOI DES MESURES
+// 14. ENVOI DES MESURES VERS LE BACKEND
 // ==================================================
 
 void sendMeasurement() {
@@ -317,6 +401,7 @@ void sendMeasurement() {
 
     fillLevel = simulateFillLevel();
   }
+
   else {
 
     distance = measureAverageDistance();
@@ -327,9 +412,13 @@ void sendMeasurement() {
     }
 
     fillLevel = calculateFillLevel(distance);
-
-    updateLED(distance);
   }
+
+  // Sauvegarder la dernière mesure
+  lastFillLevel = fillLevel;
+
+  // Mise à jour LED en mode réel ET simulation
+  updateLED(fillLevel);
 
   String source = USE_SIMULATION ? "simulated" : "real";
 
@@ -366,6 +455,7 @@ void sendMeasurement() {
     if (client.publish(topic_telemetry, payload.c_str())) {
       Serial.println("Mesure envoyée avec succès !");
     }
+
     else {
       Serial.println("Erreur publication MQTT !");
     }
@@ -399,7 +489,9 @@ void setup() {
   client.setCallback(callback);
 
   initializeTime();
-  connectWiFi();
+
+  WiFi.begin(ssid, password);
+  lastWiFiAttempt = millis();
 
   Serial.println("Smart Waste Management démarré !");
 }
@@ -429,4 +521,3 @@ void loop() {
     }
   }
 }
-```

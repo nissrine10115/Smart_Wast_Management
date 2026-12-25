@@ -1,18 +1,34 @@
 
-
 function Priorites({ bins = [], zones = [] }) {
+  const getLevel = (bin) =>
+    Math.min(
+      100,
+      Math.max(0, Number(bin.lastFillRate ?? bin.level) || 0)
+    );
+
   const sortedBins = [...bins].sort(
-    (a, b) => Number(b.level || 0) - Number(a.level || 0)
+    (a, b) => getLevel(b) - getLevel(a)
   );
 
   const getPriority = (level) => {
     if (level >= 80) {
-      return { label: "Urgente", className: "priorite-urgente" };
+      return {
+        label: "Urgente",
+        className: "priorite-urgente"
+      };
     }
+
     if (level >= 50) {
-      return { label: "Moyenne", className: "priorite-moyenne" };
+      return {
+        label: "Moyenne",
+        className: "priorite-moyenne"
+      };
     }
-    return { label: "Faible", className: "priorite-faible" };
+
+    return {
+      label: "Faible",
+      className: "priorite-faible"
+    };
   };
 
   const getZoneName = (bin) => {
@@ -35,7 +51,7 @@ function Priorites({ bins = [], zones = [] }) {
 
   return (
     <div className="page-container">
-      <h2>Priorités des collectes</h2>
+
       <p>
         Classement automatique des poubelles selon leur taux de remplissage.
       </p>
@@ -57,17 +73,23 @@ function Priorites({ bins = [], zones = [] }) {
 
             <tbody>
               {sortedBins.map((bin, index) => {
-                const level = Number(bin.level || 0);
+                const level = getLevel(bin);
                 const priority = getPriority(level);
 
                 return (
                   <tr key={bin.id || bin._id || index}>
                     <td>#{index + 1}</td>
+
                     <td>
                       {bin.name || bin.binName || `Poubelle ${index + 1}`}
                     </td>
+
                     <td>{getZoneName(bin)}</td>
-                    <td><strong>{level}%</strong></td>
+
+                    <td>
+                      <strong>{level}%</strong>
+                    </td>
+
                     <td>
                       <span className={priority.className}>
                         {priority.label}

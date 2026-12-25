@@ -1,14 +1,21 @@
+
 const express = require("express");
 const router = express.Router();
 
 const {
-    getAllMeasurements
+    getAllMeasurements,
+    deleteAllMeasurements
 } = require("../controllers/measurementController");
 
-// Importer le middleware d'authentification
-const { verifyToken } = require("../middleware/authMiddleware");
+const {
+    verifyToken,
+    verifyAdmin
+} = require("../middleware/authMiddleware");
 
-// ADMIN et USER : consulter toutes les mesures
+// ADMIN et USER : consulter les mesures
 router.get("/", verifyToken, getAllMeasurements);
+
+// ADMIN uniquement : supprimer tout l'historique
+router.delete("/", verifyToken, verifyAdmin, deleteAllMeasurements);
 
 module.exports = router;

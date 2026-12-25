@@ -118,19 +118,16 @@ function Poubelles({
   return (
     <section className="section">
 
-      <div className="bins-page-header">
-        <div>
-          <h2>Gestion des poubelles</h2>
-          <p>
-            Consultez les niveaux de remplissage et l'état
-            de vos équipements.
-          </p>
-        </div>
+    <div className="bins-page-header">
+  <p>
+    Consultez les niveaux de remplissage et l'état
+    de vos équipements.
+  </p>
 
-        <span className="equipment-count">
-          {total} équipements
-        </span>
-      </div>
+  <span className="equipment-count">
+    {total} équipements
+  </span>
+</div>
 
       <div className="bins-summary">
 
@@ -162,11 +159,11 @@ function Poubelles({
 
       <div className="section-heading bins-title">
         <div>
-          <h2>Nos poubelles</h2>
-          <p>
-            Suivi individuel du niveau de remplissage.
-          </p>
-        </div>
+  <h2>Suivi du remplissage</h2>
+  <p>
+    Consultez le niveau de remplissage et l'état de chaque poubelle.
+  </p>
+</div>
 
         {isAdmin && (
           <button

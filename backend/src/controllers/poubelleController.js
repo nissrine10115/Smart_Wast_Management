@@ -50,14 +50,15 @@ const poubelles = await Poubelle.find().populate("zoneId");
 const createPoubelle = async (req, res) => {
     try {
         // Récupérer les informations envoyées dans le corps de la requête
-        const { name, type, zoneId ,threshold } = req.body;
+        const { name, type, zoneId ,threshold, mode } = req.body;
 
         // Créer une nouvelle poubelle dans MongoDB
         const nouvellePoubelle = await Poubelle.create({
             name,
             type,
             zoneId,
-            threshold
+            threshold,
+            mode
         });
 
         // Envoyer la nouvelle poubelle avec le statut 201 (création réussie)

@@ -1,3 +1,4 @@
+
 // استيراد نموذج Command لتسجيل الأوامر في MongoDB
 const Command = require("../models/Command");
 
@@ -7,11 +8,11 @@ const Device = require("../models/Device");
 // استعمال اتصال MQTT الموجود في المشروع
 const mqttClient = require("../mqtt/mqttClient");
 
-// إرسال أمر تشغيل أو إطفاء LED
+// إرسال أمر التحكم في LED
 const sendLedCommand = async (deviceId, userId, type) => {
 
     // التحقق من نوع الأمر
-    if (!["LED_ON", "LED_OFF"].includes(type)) {
+    if (!["LED_ON", "LED_OFF", "AUTO"].includes(type)) {
         throw new Error("Type de commande invalide !");
     }
 
@@ -46,7 +47,7 @@ const sendLedCommand = async (deviceId, userId, type) => {
         // إرسال الأمر إلى ESP32 عبر MQTT
         await new Promise((resolve, reject) => {
             mqttClient.publish(
-                "swm-team13-demo-7f3a91c2/binA/command",
+                "kit-esp32/13/B/team2/command",
                 payload,
                 (error) => {
                     if (error) {

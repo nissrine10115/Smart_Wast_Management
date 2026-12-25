@@ -1,19 +1,19 @@
 
 function Alertes({ alerts = [], onCloseAlert, user }) {
   const activeAlerts = alerts.filter(
-  (alert) => alert.status === "ACTIVE"
-);
+    (alert) => alert.status === "ACTIVE"
+  );
 
   return (
     <section className="section">
+
       <div className="bins-page-header">
         <div>
-          <h2>Centre des alertes</h2>
           <p>Surveillance des niveaux de remplissage.</p>
         </div>
 
         <span className="equipment-count">
-{activeAlerts.length} alerte(s) active(s)
+          {activeAlerts.length} alerte(s) active(s)
         </span>
       </div>
 
@@ -25,60 +25,60 @@ function Alertes({ alerts = [], onCloseAlert, user }) {
       ) : (
         <div className="alert-list">
           {activeAlerts.map((alert) => {
-            
-const bin = alert.poubelleId || {};
 
-const level = Math.min(
-  100,
-  Math.max(0, Number(alert.fillLevel) || 0)
-);
+            const bin = alert.poubelleId || {};
 
-const zone =
-  typeof bin.zoneId === "object"
-    ? bin.zoneId?.name || "Zone non renseignée"
-    : bin.zoneId || "Zone non renseignée";
+            const level = Math.min(
+              100,
+              Math.max(0, Number(alert.fillLevel) || 0)
+            );
 
-const critical = level >= 80;
+            const zone =
+              typeof bin.zoneId === "object"
+                ? bin.zoneId?.name || "Zone non renseignée"
+                : bin.zoneId || "Zone non renseignée";
 
-return (
-  <div className="alert-card" key={alert._id}>
-    <div className="alert-icon">
-      {critical ? "🚨" : "⚠️"}
-    </div>
+            const critical = level >= 80;
 
-    <div className="alert-info">
-      <strong>
-        {bin.name || "Poubelle inconnue"} — {zone}
-      </strong>
+            return (
+              <div className="alert-card" key={alert._id}>
+                <div className="alert-icon">
+                  {critical ? "🚨" : "⚠️"}
+                </div>
 
-      <p>
-        {alert.type === "THRESHOLD_REACHED"
-          ? critical
-            ? "Niveau critique : collecte urgente nécessaire."
-            : "Seuil de remplissage atteint."
-          : "Appareil hors ligne."}
-      </p>
+                <div className="alert-info">
+                  <strong>
+                    {bin.name || "Poubelle inconnue"} — {zone}
+                  </strong>
 
-      <small>
-        {alert.createdAt
-          ? new Date(alert.createdAt).toLocaleString("fr-FR")
-          : ""}
-      </small>
-    </div>
+                  <p>
+                    {alert.type === "THRESHOLD_REACHED"
+                      ? critical
+                        ? "Niveau critique : collecte urgente nécessaire."
+                        : "Seuil de remplissage atteint."
+                      : "Appareil hors ligne."}
+                  </p>
 
-    {alert.type === "THRESHOLD_REACHED" && (
-      <span className={critical ? "alert-critical" : "alert-medium"}>
-        {level}%
-      </span>
-    )}
+                  <small>
+                    {alert.createdAt
+                      ? new Date(alert.createdAt).toLocaleString("fr-FR")
+                      : ""}
+                  </small>
+                </div>
 
-    {user?.role === "ADMIN" && (
-      <button onClick={() => onCloseAlert(alert._id)}>
-        Fermer
-      </button>
-    )}
-  </div>
-);
+                {alert.type === "THRESHOLD_REACHED" && (
+                  <span className={critical ? "alert-critical" : "alert-medium"}>
+                    {level}%
+                  </span>
+                )}
+
+                {user?.role === "ADMIN" && (
+                  <button onClick={() => onCloseAlert(alert._id)}>
+                    Fermer
+                  </button>
+                )}
+              </div>
+            );
           })}
         </div>
       )}

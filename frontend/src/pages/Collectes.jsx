@@ -16,10 +16,7 @@ function Collectes({
 
     try {
       await onDeclareCollection(selectedBin);
-
-      // Réinitialiser la sélection après le succès
       setSelectedBin("");
-
     } catch (error) {
       console.error("Erreur lors de la déclaration :", error);
     }
@@ -36,7 +33,6 @@ function Collectes({
     <div className="section">
 
       <div className="section-heading">
-        <h2>Gestion des collectes</h2>
         <span>{collections.length} collectes effectuées</span>
       </div>
 

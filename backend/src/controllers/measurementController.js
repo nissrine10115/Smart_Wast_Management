@@ -18,5 +18,26 @@ const getAllMeasurements = async (req, res) => {
         });
     }
 };
+// Supprimer tout l'historique des mesures (ADMIN uniquement)
+const deleteAllMeasurements = async (req, res) => {
+    try {
+        const result = await Measurement.deleteMany({});
 
-module.exports = { getAllMeasurements };
+        res.status(200).json({
+            message: "Historique supprimé avec succès !",
+            deletedCount: result.deletedCount
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Erreur lors de la suppression",
+            error: error.message
+        });
+    }
+};
+
+module.exports = {
+    getAllMeasurements,
+    deleteAllMeasurements
+};
+module.exports = { getAllMeasurements, deleteAllMeasurements };

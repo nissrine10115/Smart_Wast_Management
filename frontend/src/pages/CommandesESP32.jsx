@@ -8,6 +8,8 @@ function CommandesESP32({ ledState, onToggleLed, bins = [] }) {
     try {
       setSending(true);
       await onToggleLed(newState);
+    } catch (error) {
+      console.error("Erreur commande LED :", error);
     } finally {
       setSending(false);
     }
@@ -15,9 +17,9 @@ function CommandesESP32({ ledState, onToggleLed, bins = [] }) {
 
   return (
     <div className="page-container">
-      <h2>Commandes ESP32</h2>
+
       <p>
-        Contrôle de la LED connectée à l'équipement ESP32.
+        Contrôle manuel et automatique des LED connectées à l'ESP32.
       </p>
 
       <div
@@ -33,7 +35,7 @@ function CommandesESP32({ ledState, onToggleLed, bins = [] }) {
         <h3>Équipement : ESP32_A</h3>
 
         <p>
-          Poubelles chargées depuis le Backend : <strong>{bins.length}</strong>
+          Nombre de poubelles : <strong>{bins.length}</strong>
         </p>
 
         <div style={{ margin: "25px 0" }}>
@@ -51,7 +53,15 @@ function CommandesESP32({ ledState, onToggleLed, bins = [] }) {
           </span>
         </div>
 
-        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+
+          {/* Allumer la LED verte */}
           <button
             type="button"
             disabled={sending || ledState}
@@ -66,9 +76,10 @@ function CommandesESP32({ ledState, onToggleLed, bins = [] }) {
               opacity: sending || ledState ? 0.6 : 1,
             }}
           >
-            {sending ? "Envoi..." : "Allumer (ON)"}
+            Allumer (ON)
           </button>
 
+          {/* Éteindre la LED verte */}
           <button
             type="button"
             disabled={sending || !ledState}
@@ -83,14 +94,41 @@ function CommandesESP32({ ledState, onToggleLed, bins = [] }) {
               opacity: sending || !ledState ? 0.6 : 1,
             }}
           >
-            {sending ? "Envoi..." : "Éteindre (OFF)"}
+            Éteindre (OFF)
           </button>
+
+          {/* Retour au mode automatique */}
+          <button
+            type="button"
+            disabled={sending}
+            onClick={() => handleCommand("AUTO")}
+            style={{
+              padding: "12px 24px",
+              border: "none",
+              borderRadius: "8px",
+              background: "#2563eb",
+              color: "white",
+              cursor: "pointer",
+              opacity: sending ? 0.6 : 1,
+            }}
+          >
+            Mode automatique (AUTO)
+          </button>
+
         </div>
 
         <p style={{ marginTop: "20px", color: "#666", fontSize: "13px" }}>
-          Les commandes sont envoyées au Backend, qui doit les transmettre
-          à l'ESP32 via MQTT.
+          ON/OFF : contrôle manuel de la LED verte.
+          AUTO : les trois LED retrouvent leur fonctionnement automatique
+          selon le niveau de remplissage.
         </p>
+
+        {sending && (
+          <p style={{ color: "#2563eb", marginTop: "12px" }}>
+            Envoi de la commande...
+          </p>
+        )}
+
       </div>
     </div>
   );

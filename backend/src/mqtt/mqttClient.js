@@ -13,13 +13,10 @@ const client = mqtt.connect(
     process.env.MQTT_URL || "mqtt://localhost:1883"
 );
 
-// Topic de réception des mesures de la Poubelle A
-const measurementTopic =
-    "swm-team13-demo-7f3a91c2/binA/measurement";
+// MQTT Topics - Sujet 13 / Groupe B
+const measurementTopic ="kit-esp32/13/B/team2/telemetry";
 
-// Topic de réception des statuts de la Poubelle A
-const statusTopic =
-    "swm-team13-demo-7f3a91c2/binA/status";
+const statusTopic ="kit-esp32/13/B/team2/status";
 
 // Vérifier la connexion MQTT
 client.on("connect", () => {
